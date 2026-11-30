@@ -38,9 +38,8 @@
       inset: 0;
       z-index: 60;
       background:
-        radial-gradient(circle at 50% 35%, rgba(236, 72, 153, 0.25), transparent 55%),
-        radial-gradient(circle at 20% 80%, rgba(34, 211, 238, 0.22), transparent 50%),
-        linear-gradient(160deg, #040711 0%, #09132b 55%, #050814 100%);
+        linear-gradient(160deg, rgba(4, 7, 17, 0.78), rgba(9, 19, 43, 0.72), rgba(5, 8, 20, 0.85)),
+        url("./stadium_bg.png") center/cover no-repeat;
       overflow: hidden;
       transition: opacity 0.45s ease, transform 0.45s ease;
     }
@@ -59,13 +58,13 @@
         linear-gradient(90deg, rgba(34, 211, 238, 0.06) 1px, transparent 1px);
       background-size: 44px 44px;
       transform: perspective(600px) rotateX(48deg) translateY(-12%);
-      opacity: 0.7;
+      opacity: 0.65;
     }
 
     .legend-showcase-card {
       background: linear-gradient(145deg, rgba(28, 44, 92, 0.92), rgba(7, 12, 28, 0.96));
-      border: 2px solid rgba(253, 224, 71, 0.65);
-      box-shadow: 0 0 45px rgba(236, 72, 153, 0.32), inset 0 0 28px rgba(253, 224, 71, 0.14);
+      border: 2px solid rgba(253, 224, 71, 0.75);
+      box-shadow: 0 0 45px rgba(236, 72, 153, 0.35), inset 0 0 28px rgba(253, 224, 71, 0.14);
       animation: legendZoomPulse 3.75s ease-in-out infinite;
     }
 
@@ -99,7 +98,7 @@
 
     .legend-card-box {
       width: 240px;
-      padding: 1.25rem;
+      padding: 0.75rem;
       border-radius: 1.25rem;
     }
 
@@ -110,8 +109,8 @@
         text-align: left;
       }
       .legend-card-box {
-        width: 210px;
-        padding: 0.9rem;
+        width: 195px;
+        padding: 0.6rem;
       }
       .teaser-copy {
         max-width: 440px;
@@ -126,7 +125,7 @@
       }
       .legend-card-box {
         width: 280px;
-        padding: 1.5rem;
+        padding: 0.85rem;
       }
     }
 
@@ -135,6 +134,12 @@
       backdrop-filter: blur(14px);
       border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .stadium-stage-bg {
+      background:
+        linear-gradient(180deg, rgba(6, 11, 25, 0.72) 0%, rgba(15, 27, 56, 0.65) 55%, rgba(6, 11, 25, 0.88) 100%),
+        url("./stadium_bg.png") center/cover no-repeat;
     }
 
     .ef-card-3d {
@@ -184,7 +189,7 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- ==================== INTRO TEASER HIGHLIGHT LEGEND (15s) ==================== -->
+  <!-- ==================== INTRO TEASER HIGHLIGHT LEGEND (15s + VIDEO SLOT) ==================== -->
   <div id="teaserOverlay" aria-modal="true" role="dialog">
     <div class="teaser-grid-bg"></div>
     <div class="teaser-layout relative z-10">
@@ -197,6 +202,10 @@
         </div>
 
         <div class="flex items-center gap-2">
+          <button onclick="toggleTeaserMode()" id="btnTeaserMode"
+            class="px-3 py-1 rounded-lg text-xs font-semibold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/40">
+            Mode: Kartu
+          </button>
           <button onclick="toggleTeaserAudio()" id="btnTeaserSound"
             class="px-3 py-1 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/15">
             Sound: OFF
@@ -209,20 +218,26 @@
       </div>
 
       <div class="teaser-stage">
+        <!-- Kartu Foto Legend -->
         <div id="legendCardShowcase" class="legend-card-box legend-showcase-card relative">
-          <div id="legendRarityBadge" class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest bg-yellow-300 text-slate-950 mb-2">
-            BIG TIME LEGEND
+          <img id="legendCardImg" src="./card_ronaldinho.png" alt="Legend Card"
+            class="w-full h-48 sm:h-64 object-cover rounded-xl mb-2 border border-white/10"
+            onerror="this.style.display='none'; document.getElementById('legendFallbackBox').classList.remove('hidden');" />
+          <div id="legendFallbackBox" class="hidden h-48 sm:h-64 rounded-xl bg-slate-950/80 flex flex-col items-center justify-center mb-2">
+            <div id="legendOverall" class="font-display text-4xl font-bold text-yellow-300">99</div>
+            <div id="legendPos" class="font-display text-xs uppercase text-cyan-300">CF &bull; GOAL POACHER</div>
           </div>
-          <div class="h-28 sm:h-36 rounded-xl bg-gradient-to-b from-cyan-400/20 via-pink-500/15 to-slate-950 border border-white/10 flex flex-col items-center justify-center mb-3">
-            <div id="legendOverall" class="font-display text-4xl sm:text-5xl font-bold text-yellow-300 leading-none">99</div>
-            <div id="legendPos" class="font-display text-xs uppercase tracking-widest text-cyan-300 mt-1">CF &bull; GOAL POACHER</div>
+          <div class="flex items-center justify-between px-1">
+            <span id="legendRarityBadge" class="text-[10px] font-bold uppercase tracking-wider text-yellow-300">BIG TIME LEGEND</span>
+            <span id="legendName" class="font-display text-sm font-bold uppercase text-white truncate">R. RONALDINHO</span>
           </div>
-          <div id="legendName" class="font-display text-xl sm:text-2xl font-bold uppercase tracking-wide text-white truncate">
-            R. RONALDINHO
-          </div>
-          <div id="legendQuote" class="text-[11px] text-pink-300 font-medium mt-0.5">
-            "Magic Flick &amp; Curled Finish"
-          </div>
+        </div>
+
+        <!-- Slot Video MP4 Teaser (Opsional: ./teaser_legend.mp4) -->
+        <div id="teaserVideoBox" class="hidden w-full max-w-xl rounded-2xl overflow-hidden border-2 border-yellow-300/60 shadow-2xl bg-slate-950">
+          <video id="teaserVideoPlayer" class="w-full max-h-[52vh] object-cover" muted playsinline loop>
+            <source src="./teaser_legend.mp4" type="video/mp4" />
+          </video>
         </div>
 
         <div class="teaser-copy space-y-3">
@@ -313,10 +328,11 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-8">
     <section id="tab-lobby" class="tab-content space-y-8">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-        <div id="stage3d" class="lg:col-span-6 ef-glass rounded-2xl p-5 relative overflow-hidden">
+        <!-- 3D Character Stage dengan Latar Stadion -->
+        <div id="stage3d" class="lg:col-span-6 stadium-stage-bg ef-glass rounded-2xl p-5 relative overflow-hidden">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs uppercase tracking-widest text-cyan-300 font-semibold">3D Stadium Showcase</span>
-            <span class="text-xs text-slate-400">Geser / Miringkan untuk Orbit</span>
+            <span class="text-xs text-slate-300">Geser / Miringkan untuk Orbit</span>
           </div>
 
           <div id="parallaxLayer" class="transition-transform duration-150 ease-out">
@@ -333,7 +349,7 @@
             </model-viewer>
           </div>
 
-          <div class="mt-3 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+          <div class="mt-3 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-200">
             <div>Format: <strong class="text-yellow-300">32 Player &bull; 8 Grup &bull; Top 2 Lolos</strong></div>
             <div id="regStatusBadge" class="px-2.5 py-0.5 rounded-full font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
               PENDAFTARAN OPEN
@@ -549,42 +565,42 @@
     const TEASER_DURATION_MS = 15000;
     const LEGEND_SCENES = [
       {
+        img: "./card_ronaldinho.png",
         scene: "HIGHLIGHT 1 OF 4 &bull; ICONIC ERA",
         badge: "BIG TIME LEGEND",
         ovr: "99",
         pos: "CF &bull; GOAL POACHER",
         name: "R. RONALDINHO",
-        quote: "\"Magic Flick & Curled Finish\"",
         headline: 'THE ART OF <span class="text-yellow-300">LEGENDARY</span> PLAY',
         subtext: "Aksi ikonik penuh kreasi di ruang sempit. Siapkan skuad terbaikmu dan klaim satu slot klub unik!"
       },
       {
+        img: "./card_messi.png",
         scene: "HIGHLIGHT 2 OF 4 &bull; VISION MASTER",
         badge: "EPIC PLAYMAKER",
         ovr: "98",
         pos: "AMF &bull; CREATIVE PLAYMAKER",
         name: "L. MESSI",
-        quote: "\"Through Ball & Low Driven Shot\"",
         headline: 'CONTROL THE <span class="text-cyan-300">TEMPO</span> OF THE PITCH',
         subtext: "Setiap umpan menentukan nasib. Kumpulkan poin maksimal di fase grup 8 kelompok!"
       },
       {
+        img: "./card_maldini.png",
         scene: "HIGHLIGHT 3 OF 4 &bull; IRON WALL",
         badge: "SHOW TIME LEGEND",
         ovr: "98",
         pos: "CB &bull; THE DESTROYER",
         name: "P. MALDINI",
-        quote: "\"Precision Tackle & Aerial Command\"",
         headline: 'BUILT FOR <span class="text-pink-400">KNOCKOUT</span> PRESSURE',
         subtext: "Hanya 2 teratas tiap grup yang lolos ke 16 Besar lewat drawing panas menuju partai puncak!"
       },
       {
+        img: "./card_cup.png",
         scene: "HIGHLIGHT 4 OF 4 &bull; CUP CALL-UP",
         badge: "CUP CHAMPION EDITION",
         ovr: "100",
         pos: "ST &bull; PHENOMENAL FINISHER",
         name: "EFOOTBALL CUP",
-        quote: "\"32 Players &bull; 1 Champion\"",
         headline: 'ENTER THE <span class="text-yellow-300">CHAMPIONSHIP</span> LOBBY',
         subtext: "Daftar klubmu sekarang atau pantau klasemen, jadwal, dan bagan gugur secara real-time."
       }
@@ -593,7 +609,34 @@
     let teaserInterval = null;
     let teaserStartTime = 0;
     let teaserSoundOn = false;
+    let teaserVideoMode = false;
     let audioCtx = null;
+
+    function toggleTeaserMode() {
+      const vidBox = document.getElementById("teaserVideoBox");
+      const cardBox = document.getElementById("legendCardShowcase");
+      const vid = document.getElementById("teaserVideoPlayer");
+      const btn = document.getElementById("btnTeaserMode");
+
+      teaserVideoMode = !teaserVideoMode;
+      if (teaserVideoMode) {
+        cardBox.classList.add("hidden");
+        vidBox.classList.remove("hidden");
+        vid.play().catch(() => {
+          showToast("Video teaser belum tersedia atau gagal diputar, kembali ke mode Kartu.", true);
+          teaserVideoMode = false;
+          vidBox.classList.add("hidden");
+          cardBox.classList.remove("hidden");
+          btn.textContent = "Mode: Kartu";
+        });
+        btn.textContent = "Mode: Video";
+      } else {
+        vid.pause();
+        vidBox.classList.add("hidden");
+        cardBox.classList.remove("hidden");
+        btn.textContent = "Mode: Kartu";
+      }
+    }
 
     function playTeaserPulse() {
       if (!teaserSoundOn) return;
@@ -616,17 +659,23 @@
     function toggleTeaserAudio() {
       teaserSoundOn = !teaserSoundOn;
       document.getElementById("btnTeaserSound").textContent = teaserSoundOn ? "Sound: ON" : "Sound: OFF";
+      if (teaserVideoMode) {
+        document.getElementById("teaserVideoPlayer").muted = !teaserSoundOn;
+      }
       if (teaserSoundOn) playTeaserPulse();
     }
 
     function applyLegendScene(index) {
       const item = LEGEND_SCENES[index % LEGEND_SCENES.length];
+      const imgEl = document.getElementById("legendCardImg");
+      imgEl.style.display = "block";
+      document.getElementById("legendFallbackBox").classList.add("hidden");
+      imgEl.src = item.img;
       document.getElementById("teaserSceneLabel").innerHTML = item.scene;
       document.getElementById("legendRarityBadge").textContent = item.badge;
       document.getElementById("legendOverall").textContent = item.ovr;
       document.getElementById("legendPos").innerHTML = item.pos;
       document.getElementById("legendName").textContent = item.name;
-      document.getElementById("legendQuote").textContent = item.quote;
       document.getElementById("teaserHeadline").innerHTML = item.headline;
       document.getElementById("teaserSubtext").textContent = item.subtext;
 
@@ -669,6 +718,8 @@
 
     function skipTeaser() {
       clearInterval(teaserInterval);
+      const vid = document.getElementById("teaserVideoPlayer");
+      if (vid) vid.pause();
       const overlay = document.getElementById("teaserOverlay");
       overlay.classList.add("teaser-exit");
       setTimeout(() => {
@@ -706,7 +757,7 @@
     }
 
     function isValidGasUrl(url) {
-      return typeof url === "string" && url.startsWith("https://script.google.com/macros/s/") && !url.includes("TEMPEL_WEB_APP_URL");
+      return typeof url === "string" && url.startsWith("https://script.google.com/macros/s/");
     }
 
     async function refreshData() {
@@ -822,7 +873,7 @@
         const parsed = JSON.parse(saved);
         myBox.classList.remove("hidden");
         document.getElementById("myRegistrationDetail").textContent =
-          `Player: ${parsed.namaPlayer} &bull; Klub: ${parsed.namaKlub} &bull; Gaya Main: ${parsed.playstyle}`;
+          `Player: ${parsed.namaPlayer} • Klub: ${parsed.namaKlub} • Gaya Main: ${parsed.playstyle}`;
       }
 
       renderPlayersGrid();
