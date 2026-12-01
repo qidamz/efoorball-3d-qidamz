@@ -3,1862 +3,944 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>eFootball Championship Hub 3D</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>eFootball Championship Cup 2026 — 3D Arena & Bracket</title>
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500;600;700&display=swap');
-
     :root {
-      --ef-navy: #060b19;
-      --ef-navy-light: #0f1b38;
-      --ef-yellow: #fde047;
-      --ef-magenta: #ec4899;
-      --ef-cyan: #22d3ee;
+      --bg: #070b14;
+      --surface: #0f172a;
+      --surface-2: #162038;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #a855f7;
+      --gold: #fbbf24;
+      --success: #22c55e;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
     body {
-      font-family: 'Inter', sans-serif;
-      background-color: var(--ef-navy);
-      color: #f8fafc;
-      overflow-x: hidden;
-      background-image:
-        radial-gradient(circle at 15% 15%, rgba(236, 72, 153, 0.16), transparent 40%),
-        radial-gradient(circle at 85% 20%, rgba(34, 211, 238, 0.16), transparent 45%),
-        radial-gradient(circle at 50% 85%, rgba(253, 224, 71, 0.10), transparent 50%);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #111c36 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 48px;
     }
 
-    .font-display {
-      font-family: 'Rajdhani', sans-serif;
-    }
-
-    #teaserOverlay {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background:
-        linear-gradient(160deg, rgba(4, 7, 17, 0.80), rgba(9, 19, 43, 0.74), rgba(5, 8, 20, 0.88)),
-        url("./stadium_bg.png") center/cover no-repeat;
-      overflow: hidden;
-      transition: opacity 0.45s ease, transform 0.45s ease;
-    }
-
-    #teaserOverlay.teaser-exit {
-      opacity: 0;
-      transform: scale(1.04);
-      pointer-events: none;
-    }
-
-    .legend-showcase-card {
-      background: linear-gradient(145deg, rgba(28, 44, 92, 0.92), rgba(7, 12, 28, 0.96));
-      border: 2px solid rgba(253, 224, 71, 0.75);
-      box-shadow: 0 0 45px rgba(236, 72, 153, 0.35), inset 0 0 28px rgba(253, 224, 71, 0.14);
-      animation: legendZoomPulse 3.75s ease-in-out infinite;
-    }
-
-    @keyframes legendZoomPulse {
-      0% { transform: scale(0.92) translateY(10px); opacity: 0.35; }
-      20% { transform: scale(1.03) translateY(0px); opacity: 1; }
-      85% { transform: scale(1.06) translateY(-4px); opacity: 1; }
-      100% { transform: scale(1.0) translateY(0px); opacity: 0.85; }
-    }
-
-    .teaser-layout {
-      height: 100%;
-      width: 100%;
-      max-width: 1120px;
+    .container {
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 1.25rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      padding: 16px;
     }
 
-    .teaser-stage {
-      flex: 1;
+    header {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(168, 85, 247, 0.14));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
       display: flex;
-      flex-direction: column;
+      flex-wrap: wrap;
+      justify-content: space-between;
       align-items: center;
-      justify-content: center;
-      gap: 1.25rem;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      letter-spacing: 0.3px;
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .badge {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      color: var(--text);
+    }
+
+    .badge.live {
+      border-color: rgba(34, 197, 94, 0.5);
+      color: #86efac;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #050811;
+      border-color: transparent;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 700;
+      background: rgba(15, 23, 42, 0.7);
+    }
+
+    td.num, th.num {
       text-align: center;
     }
 
-    .legend-card-box {
-      width: 240px;
-      padding: 0.75rem;
-      border-radius: 1.25rem;
-    }
-
-    @media (orientation: landscape) {
-      .teaser-stage {
-        flex-direction: row;
-        gap: 2.5rem;
-        text-align: left;
-      }
-      .legend-card-box {
-        width: 210px;
-        padding: 0.65rem;
-      }
-      .teaser-copy {
-        max-width: 460px;
-      }
-    }
-
-    .ef-glass {
-      background: rgba(15, 27, 56, 0.74);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-    }
-
-    .stadium-stage-bg {
-      background:
-        linear-gradient(180deg, rgba(6, 11, 25, 0.72) 0%, rgba(15, 27, 56, 0.65) 55%, rgba(6, 11, 25, 0.88) 100%),
-        url("./stadium_bg.png") center/cover no-repeat;
-    }
-
-    .ef-card-3d {
-      transform-style: preserve-3d;
-      transition: transform 0.18s ease-out, box-shadow 0.25s ease;
-      background: linear-gradient(145deg, rgba(23, 41, 82, 0.92), rgba(8, 15, 33, 0.96));
-      border: 1px solid rgba(253, 224, 71, 0.35);
-    }
-
-    .ef-btn-yellow {
-      background: linear-gradient(90deg, #facc15 0%, #fde047 100%);
-      color: #060b19;
+    .pos-qual {
+      color: var(--gold);
       font-weight: 700;
     }
 
-    .ef-btn-magenta {
-      background: linear-gradient(90deg, #db2777 0%, #ec4899 100%);
-      color: #ffffff;
+    .pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
       font-weight: 700;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+    }
+
+    .pill.ok {
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+    }
+
+    .pill.warn {
+      background: rgba(251, 191, 36, 0.16);
+      color: #fde047;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    select, input, button.action {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+    }
+
+    button.action {
+      cursor: pointer;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    button.action.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #050811;
+      border: none;
+    }
+
+    .viewer-box {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #050811;
+      height: 260px;
     }
 
     model-viewer {
       width: 100%;
-      height: 310px;
-      --poster-color: transparent;
+      height: 100%;
     }
 
-    @media (min-width: 768px) {
-      model-viewer {
-        height: 370px;
-      }
+    .match-card {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .match-teams {
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .match-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .score-inline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .score-inline input {
+      width: 48px;
+      text-align: center;
+      padding: 6px;
+    }
+
+    .note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.45;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
-
-  <!-- Audio BGM opsional jika file ./bgm_stadium.mp3 tersedia di repo -->
-  <audio id="bgmAudioEl" loop preload="none">
-    <source src="./bgm_stadium.mp3" type="audio/mpeg" />
-  </audio>
-
-  <!-- ==================== INTRO TEASER HIGHLIGHT LEGEND (15s) ==================== -->
-  <div id="teaserOverlay" aria-modal="true" role="dialog">
-    <div class="teaser-layout relative z-10">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span class="px-2.5 py-0.5 rounded bg-yellow-300 text-slate-950 font-display font-bold text-xs uppercase tracking-wider">
-            LEGEND TEASER
-          </span>
-          <span id="teaserTimerText" class="text-xs font-mono text-cyan-300">00:00 / 00:15</span>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="toggleTeaserMode()" id="btnTeaserMode"
-            class="px-3 py-1 rounded-lg text-xs font-semibold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/40">
-            Mode: Kartu
-          </button>
-          <button type="button" onclick="skipTeaser()"
-            class="px-3.5 py-1 rounded-lg text-xs font-bold bg-pink-500/25 hover:bg-pink-500/40 text-pink-200 border border-pink-400/50">
-            SKIP &gt;&gt;
-          </button>
-        </div>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1 id="tournamentTitle">eFootball Championship Cup 2026</h1>
+        <p id="tournamentMeta">Event: EVT-MAIN-2026 • Fase: GROUP_STAGE • Aturan Jadwal: Maksimal 1x Match / Hari per Player</p>
       </div>
-
-      <div class="teaser-stage">
-        <div id="legendCardShowcase" class="legend-card-box legend-showcase-card relative">
-          <img id="legendCardImg" src="./card_ronaldinho.png" alt="Legend Card"
-            class="w-full h-48 sm:h-60 object-cover rounded-xl mb-2 border border-white/10"
-            onerror="this.style.display='none';" />
-          <div class="flex items-center justify-between px-1">
-            <span id="legendRarityBadge" class="text-[10px] font-bold uppercase tracking-wider text-yellow-300">BIG TIME LEGEND</span>
-            <span id="legendName" class="font-display text-sm font-bold uppercase text-white truncate">R. RONALDINHO</span>
-          </div>
-        </div>
-
-        <div id="teaserVideoBox" class="hidden w-full max-w-xl rounded-2xl overflow-hidden border-2 border-yellow-300/60 shadow-2xl bg-slate-950">
-          <video id="teaserVideoPlayer" class="w-full max-h-[52vh] object-cover" muted playsinline loop>
-            <source src="./teaser_legend.mp4" type="video/mp4" />
-          </video>
-        </div>
-
-        <div class="teaser-copy space-y-3">
-          <div id="teaserSceneLabel" class="text-xs uppercase tracking-[0.2em] text-cyan-300 font-bold">
-            HIGHLIGHT 1 OF 4 &bull; ICONIC ERA
-          </div>
-          <h2 id="teaserHeadline" class="font-display text-3xl sm:text-5xl font-bold uppercase leading-none text-white">
-            THE ART OF <span class="text-yellow-300">LEGENDARY</span> PLAY
-          </h2>
-          <p id="teaserSubtext" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            Pilih turnamen aktif, kunci slot klub unikmu, atau tonton live match secara real-time!
-          </p>
-          <div class="pt-1 flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
-            <button type="button" onclick="skipTeaser()" class="px-5 py-2.5 rounded-xl ef-btn-yellow font-display text-sm uppercase tracking-wider">
-              Masuk Ke Lobby Sekarang
-            </button>
-          </div>
-        </div>
+      <div class="meta-badges">
+        <span class="badge live" id="statusBadge">STATUS: CLOSED</span>
+        <span class="badge" id="ruleBadge">MAX 1 MATCH / HARI / PLAYER</span>
+        <a id="saweriaLink" href="https://saweria.co/qidamz" target="_blank" rel="noopener" class="badge">Saweria VIP</a>
       </div>
+    </header>
 
-      <div class="space-y-1.5">
-        <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-          <div id="teaserProgressBar" class="h-full bg-gradient-to-r from-cyan-400 via-yellow-300 to-pink-500 transition-all duration-100" style="width: 0%"></div>
-        </div>
-        <div class="flex justify-between text-[10px] text-slate-400 uppercase tracking-wider">
-          <span>Multi-Tournament Hub &bull; VIP Live Stream</span>
-          <span>Auto-Enter in 15s</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Top Navbar -->
-  <header class="sticky top-0 z-40 ef-glass border-b border-white/10">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-yellow-300 via-pink-500 to-cyan-400 p-[2px]">
-          <div class="w-full h-full bg-[#060b19] rounded-[6px] flex items-center justify-center font-display font-bold text-xl text-yellow-300">
-            eF
-          </div>
-        </div>
-        <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="eventSwitcher" onchange="switchEvent(this.value)"
-              class="bg-slate-950/90 border border-yellow-300/50 text-yellow-300 font-display font-bold text-base md:text-lg px-2.5 py-1 rounded-lg focus:outline-none">
-              <option value="EVT-MAIN-2026">eFootball Championship Cup 2026</option>
-            </select>
-            <button type="button" onclick="openRequestTournamentModal()"
-              class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 hover:bg-emerald-500/30">
-              + Buat Turnamen Baru
-            </button>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-300 mt-1">
-            <span id="phaseBadge" class="px-2 py-0.5 rounded bg-pink-500/20 text-pink-300 border border-pink-500/40 font-semibold">
-              PHASE: REGISTRATION
-            </span>
-            <span id="slotCounter" class="text-yellow-300 font-semibold">0 / 32 Player</span>
-            <span id="rulesSummaryBadge" class="text-cyan-300">8 Grup &bull; Top 2 &bull; 1 Leg</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Kontrol BGM & Aksi Utama -->
-      <div class="flex flex-wrap items-center gap-2">
-        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-500/10 border border-cyan-400/30">
-          <button type="button" id="btnBgmToggle" onclick="toggleBackgroundMusic()"
-            class="text-xs font-bold text-cyan-200 hover:text-white">
-            BGM: OFF
-          </button>
-          <input id="bgmVolumeRange" type="range" min="0" max="1" step="0.05" value="0.35"
-            oninput="updateBgmVolume(this.value)" title="Volume BGM"
-            class="w-14 accent-cyan-400 cursor-pointer" />
-        </div>
-
-        <button type="button" onclick="replayTeaser()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-yellow-300/15 text-yellow-200 hover:bg-yellow-300/25 border border-yellow-300/35">
-          Teaser
-        </button>
-        <button type="button" onclick="refreshData()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/15">
-          Sync
-        </button>
-        <button type="button" onclick="openAdminModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold ef-btn-magenta rounded-lg">
-          Admin / Panitia
-        </button>
-      </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="standings">Klasemen & Matching ID</button>
+      <button class="tab-btn" data-tab="schedule">Jadwal Harian (Max 1x/Hari)</button>
+      <button class="tab-btn" data-tab="players">Daftar Player & 3D</button>
+      <button class="tab-btn" data-tab="knockout">Knockout Bracket</button>
     </div>
 
-    <nav class="max-w-7xl mx-auto px-4 pb-2 flex gap-2 overflow-x-auto text-sm font-display uppercase tracking-wide">
-      <button type="button" data-tab="lobby" onclick="switchTab('lobby')" class="tab-btn px-4 py-1.5 rounded-lg bg-yellow-300 text-slate-950 font-bold whitespace-nowrap">
-        Lobby &amp; Daftar
-      </button>
-      <button type="button" data-tab="rules" onclick="switchTab('rules')" class="tab-btn px-4 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-amber-300 font-bold whitespace-nowrap border border-amber-400/30">
-        Rules Of Game
-      </button>
-      <button type="button" data-tab="live" onclick="switchTab('live')" class="tab-btn px-4 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-pink-300 font-bold whitespace-nowrap border border-pink-500/30">
-        Live Match VIP
-      </button>
-      <button type="button" data-tab="standings" onclick="switchTab('standings')" class="tab-btn px-4 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-200 whitespace-nowrap">
-        Klasemen Grup
-      </button>
-      <button type="button" data-tab="matches" onclick="switchTab('matches')" class="tab-btn px-4 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-200 whitespace-nowrap">
-        Jadwal &amp; Hasil
-      </button>
-      <button type="button" data-tab="knockout" onclick="switchTab('knockout')" class="tab-btn px-4 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-200 whitespace-nowrap">
-        Bagan Gugur
-      </button>
-    </nav>
-  </header>
+    <!-- TAB 1: STANDINGS -->
+    <section id="panel-standings" class="panel active">
+      <div class="card">
+        <div class="card-title">
+          <span>Filter Klasemen Grup</span>
+          <span class="pill ok" id="matchAuditBadge">Audit Harian: 0 Pelanggaran</span>
+        </div>
+        <div class="controls">
+          <select id="filterGroupStandings">
+            <option value="ALL">Semua Grup (A–D)</option>
+            <option value="A">Grup A</option>
+            <option value="B">Grup B</option>
+            <option value="C">Grup C</option>
+            <option value="D">Grup D</option>
+          </select>
+          <input type="text" id="searchPlayer" placeholder="Cari PlayerID / NamaPlayer / Klub..." />
+          <button class="action primary" id="btnRecalcStandings">Hitung Ulang Klasemen</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="num">Grup</th>
+                <th class="num">Pos</th>
+                <th>PlayerID</th>
+                <th>NamaPlayer</th>
+                <th>NamaKlub</th>
+                <th>Playstyle</th>
+                <th class="num">MP</th>
+                <th class="num">W</th>
+                <th class="num">D</th>
+                <th class="num">L</th>
+                <th class="num">GF</th>
+                <th class="num">GA</th>
+                <th class="num">GD</th>
+                <th class="num">Pts</th>
+              </tr>
+            </thead>
+            <tbody id="standingsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
 
-  <div id="toastBox" class="fixed bottom-5 right-5 z-[100] hidden max-w-sm">
-    <div id="toastInner" class="px-4 py-3 rounded-xl shadow-2xl border text-sm font-medium"></div>
-  </div>
+    <!-- TAB 2: DAILY SCHEDULE (MAX 1 MATCH/DAY PER PLAYER) -->
+    <section id="panel-schedule" class="panel">
+      <div class="card">
+        <div class="card-title">
+          <span>Jadwal Pertandingan Fase Grup (Maksimal 1x / Hari per Player)</span>
+          <span class="pill" id="scheduleAuditText">Memeriksa jadwal...</span>
+        </div>
+        <div class="controls">
+          <select id="filterDay">
+            <option value="ALL">Semua Hari (Hari 1–6)</option>
+            <option value="Hari 1">Hari 1</option>
+            <option value="Hari 2">Hari 2</option>
+            <option value="Hari 3">Hari 3</option>
+            <option value="Hari 4">Hari 4</option>
+            <option value="Hari 5">Hari 5</option>
+            <option value="Hari 6">Hari 6</option>
+          </select>
+          <select id="filterGroupMatch">
+            <option value="ALL">Semua Grup</option>
+            <option value="A">Grup A</option>
+            <option value="B">Grup B</option>
+            <option value="C">Grup C</option>
+            <option value="D">Grup D</option>
+          </select>
+          <button class="action primary" id="btnAutoSchedule">Atur Ulang Jadwal (1x/Hari)</button>
+        </div>
+        <p class="note" style="margin-bottom: 12px;">
+          Setiap hari dijadwalkan 4 pertandingan (1 laga per grup) sehingga seluruh peserta yang bermain di hari tersebut hanya bertanding <strong>maksimal 1 kali per hari</strong>.
+        </p>
+        <div id="matchesList"></div>
+      </div>
+    </section>
 
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-8">
-    <!-- TAB 1: LOBBY & DAFTAR -->
-    <section id="tab-lobby" class="tab-content space-y-8">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-        <div id="stage3d" class="lg:col-span-6 stadium-stage-bg ef-glass rounded-2xl p-5 relative overflow-hidden">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs uppercase tracking-widest text-cyan-300 font-semibold">3D Stadium Showcase</span>
-            <span id="organizerLabel" class="text-xs text-slate-300">By Official Admin</span>
-          </div>
-
-          <div id="parallaxLayer" class="transition-transform duration-150 ease-out">
+    <!-- TAB 3: PLAYERS & 3D MODEL -->
+    <section id="panel-players" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">3D Player Preview (.glb)</div>
+          <div class="viewer-box">
             <model-viewer
-              id="playerModel"
-              src="./efootball_player_3d.glb"
-              alt="3D eFootball Player"
-              autoplay
+              id="avatarViewer"
+              src="efootball_player_3d.glb"
+              alt="3D Player Model"
               camera-controls
               auto-rotate
-              rotation-per-second="22deg"
-              shadow-intensity="1"
-              environment-image="neutral">
+              shadow-intensity="1">
             </model-viewer>
           </div>
-
-          <div class="mt-3 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-200">
-            <div id="formatFooterText">Format: <strong class="text-yellow-300">32 Player &bull; 8 Grup</strong></div>
-            <div id="regStatusBadge" class="px-2.5 py-0.5 rounded-full font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
-              PENDAFTARAN OPEN
-            </div>
-          </div>
-        </div>
-
-        <div class="lg:col-span-6 ef-glass rounded-2xl p-6">
-          <h2 class="font-display text-2xl font-bold uppercase tracking-wide text-yellow-300 mb-1">
-            Registrasi Peserta Turnamen
-          </h2>
-          <p class="text-xs text-slate-300 mb-4">
-            Satu nomor WA hanya bisa mendaftar <strong>1 klub unik</strong> pada event yang sedang dipilih.
-          </p>
-
-          <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-4">
-            <div>
-              <label class="block text-xs font-semibold uppercase text-slate-300 mb-1">Nama Player / In-Game Name</label>
-              <input id="inpNamaPlayer" type="text" required maxlength="30" placeholder="Contoh: Rizky_eF"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-white/15 focus:border-yellow-300 focus:outline-none text-sm" />
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs font-semibold uppercase text-slate-300 mb-1">Nomor WhatsApp</label>
-                <input id="inpNoWa" type="tel" required placeholder="081234567890"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-white/15 focus:border-yellow-300 focus:outline-none text-sm" />
-              </div>
-
-              <div>
-                <label class="block text-xs font-semibold uppercase text-slate-300 mb-1">Nama Klub Unik</label>
-                <input id="inpNamaKlub" type="text" required maxlength="30" oninput="checkClubAvailability()" placeholder="Contoh: Garuda United"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-white/15 focus:border-yellow-300 focus:outline-none text-sm" />
-                <p id="clubCheckMsg" class="text-[11px] mt-1 text-slate-400">Pastikan nama klub belum terdaftar.</p>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs font-semibold uppercase text-slate-300 mb-1">Gaya Main (Playstyle)</label>
-                <select id="inpPlaystyle" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-white/15 focus:border-yellow-300 focus:outline-none text-sm">
-                  <option value="Quick Counter">Quick Counter</option>
-                  <option value="Possession Game">Possession Game</option>
-                  <option value="Long Ball Counter">Long Ball Counter</option>
-                  <option value="Out Wide">Out Wide</option>
-                  <option value="Long Ball">Long Ball</option>
-                </select>
-              </div>
-
-              <div>
-                <label class="block text-xs font-semibold uppercase text-slate-300 mb-1">Model Karakter 3D</label>
-                <select id="inpAvatar3d" onchange="updatePreviewModel()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-white/15 focus:border-yellow-300 focus:outline-none text-sm">
-                  <option value="efootball_player_3d.glb">Cyber Striker 3D (Default)</option>
-                </select>
-              </div>
-            </div>
-
-            <button id="btnSubmitRegister" type="submit"
-              class="w-full py-3 rounded-xl ef-btn-yellow font-display text-base uppercase tracking-wider transition disabled:opacity-40 disabled:cursor-not-allowed">
-              Daftar &amp; Lock Klub Sekarang
-            </button>
-          </form>
-        </div>
-      </div>
-
-      <div>
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="font-display text-xl font-bold uppercase tracking-wide text-white">
-            Peserta Terdaftar (<span id="gridCountText">0</span>/<span id="gridMaxText">32</span>)
-          </h3>
-        </div>
-        <div id="playersGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
-      </div>
-    </section>
-
-    <!-- TAB BARU: RULES OF GAME -->
-    <section id="tab-rules" class="tab-content hidden space-y-6">
-      <div class="ef-glass rounded-2xl p-6 space-y-5">
-        <div class="border-b border-white/10 pb-3">
-          <span class="px-2.5 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/40 text-xs font-bold uppercase">
-            OFFICIAL TOURNAMENT REGULATIONS
-          </span>
-          <h2 id="rulesTitleHeading" class="font-display text-2xl sm:text-3xl font-bold uppercase text-yellow-300 mt-1">
-            Rules Of Game
-          </h2>
-          <p id="rulesDynamicMeta" class="text-xs text-slate-300 mt-1">
-            Memuat konfigurasi aturan turnamen aktif...
+          <p class="note" id="selectedAvatarInfo" style="margin-top: 10px;">
+            Pilih player di tabel untuk melihat detail Playstyle & Grup.
           </p>
         </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
-          <div class="p-4 rounded-xl bg-slate-950/75 border border-white/10 space-y-2">
-            <h3 class="font-display text-lg font-bold uppercase text-cyan-300">1. Format &amp; Sistem Poin</h3>
-            <ul id="rulesFormatList" class="space-y-1.5 text-slate-200 list-disc list-inside"></ul>
-          </div>
-
-          <div class="p-4 rounded-xl bg-slate-950/75 border border-rose-500/30 space-y-2">
-            <h3 class="font-display text-lg font-bold uppercase text-rose-300">2. Jadwal 1x24 Jam &amp; Keputusan Skor Admin</h3>
-            <ul class="space-y-1.5 text-slate-200 list-disc list-inside">
-              <li>Setiap match memiliki batas waktu koordinasi &amp; pelaksanaan <strong>1x24 jam</strong> sejak jadwal dirilis/diingatkan.</li>
-              <li>Kedua player wajib saling menghubungi via WhatsApp untuk menyepakati waktu tanding dan kode room.</li>
-              <li>Jika salah satu pemain <strong>tidak merespon atau tidak melakukan pertandingan</strong> melewati batas waktu 1x24 jam, <strong>Admin berhak mengambil keputusan skor</strong> (walkover / keputusan panitia).</li>
-              <li>Jika kedua pemain sama-sama tidak bermain tanpa konfirmasi, admin berhak menetapkan hasil sesuai kebijakan turnamen.</li>
-            </ul>
-          </div>
-
-          <div class="p-4 rounded-xl bg-slate-950/75 border border-white/10 space-y-2">
-            <h3 class="font-display text-lg font-bold uppercase text-yellow-300">3. Fair Play &amp; Bukti Skor</h3>
-            <ul class="space-y-1.5 text-slate-200 list-disc list-inside">
-              <li>Nama klub dan nomor WhatsApp tidak boleh digandakan dalam event yang sama.</li>
-              <li>Wajib menyimpan screenshot hasil akhir pertandingan sebagai bukti jika terjadi sengketa skor.</li>
-            </ul>
-          </div>
-
-          <div class="p-4 rounded-xl bg-slate-950/75 border border-white/10 space-y-2">
-            <h3 class="font-display text-lg font-bold uppercase text-pink-300">4. Live Match &amp; Dukungan Komunitas</h3>
-            <ul class="space-y-1.5 text-slate-200 list-disc list-inside">
-              <li>Siaran Live Match terpilih dapat diakses melalui tab <strong>Live Match VIP</strong>.</li>
-              <li>Dukungan donasi turnamen tersedia melalui kanal Saweria resmi panitia.</li>
-            </ul>
+        <div class="card">
+          <div class="card-title">Registrasi Sheet PLAYERS (16 Peserta)</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>PlayerID</th>
+                  <th>Grup</th>
+                  <th>NamaPlayer</th>
+                  <th>NamaKlub</th>
+                  <th>Playstyle</th>
+                </tr>
+              </thead>
+              <tbody id="playersBody"></tbody>
+            </table>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: LIVE MATCH & SAWERIA VIP GATE -->
-    <section id="tab-live" class="tab-content hidden space-y-6">
-      <div class="ef-glass rounded-2xl p-6 max-w-4xl mx-auto space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
-          <div>
-            <span class="px-2.5 py-0.5 rounded bg-pink-500/20 text-pink-300 border border-pink-400/40 text-xs font-bold uppercase">
-              LIVE ARENA STREAM
-            </span>
-            <h2 id="liveStreamTitle" class="font-display text-2xl font-bold uppercase text-white mt-1">
-              Live Match Arena
-            </h2>
-          </div>
-          <a id="saweriaDonateBtn" href="https://saweria.co/qidamz" target="_blank" rel="noopener noreferrer"
-            class="px-4 py-2.5 rounded-xl ef-btn-yellow font-display text-sm uppercase tracking-wider shadow-lg">
-            Donate via Saweria
-          </a>
+    <!-- TAB 4: KNOCKOUT -->
+    <section id="panel-knockout" class="panel">
+      <div class="card">
+        <div class="card-title">
+          <span>Knockout Bracket (Top 2 Tiap Grup → 8 Besar)</span>
+          <button class="action primary" id="btnGenerateKO">Generate Bracket Dari Klasemen</button>
         </div>
-
-        <div id="liveGateBox" class="p-6 rounded-2xl bg-slate-950/80 border border-pink-500/40 text-center space-y-4">
-          <div class="font-display text-xl font-bold uppercase text-yellow-300">
-            Akses Nonton Live VIP
-          </div>
-          <p class="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto leading-relaxed">
-            Untuk menyaksikan siaran langsung pertandingan dari HP panitia, silakan lakukan dukungan donasi melalui <strong>Saweria</strong> terlebih dahulu, lalu masukkan <strong>Kode Akses VIP</strong> hari ini di bawah.
-          </p>
-
-          <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5 max-w-md mx-auto">
-            <input id="vipCodeInput" type="text" placeholder="Masukkan Kode VIP (Contoh: VIPCUP26)"
-              class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-white/20 focus:border-yellow-300 focus:outline-none text-sm uppercase text-center font-bold tracking-widest" />
-            <button type="button" onclick="unlockLiveStream()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl ef-btn-magenta font-display text-sm uppercase tracking-wider whitespace-nowrap">
-              Buka Live
-            </button>
-          </div>
-        </div>
-
-        <div id="livePlayerContainer" class="hidden space-y-3">
-          <div id="youtubeEmbedWrapper" class="aspect-video w-full rounded-2xl overflow-hidden border border-yellow-300/40 bg-black flex items-center justify-center">
-            <p class="text-sm text-slate-400">Menunggu panitia memulai siaran YouTube Live...</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: KLASEMEN GRUP -->
-    <section id="tab-standings" class="tab-content hidden space-y-6">
-      <div>
-        <h2 class="font-display text-2xl font-bold uppercase text-yellow-300">Klasemen Fase Grup</h2>
-        <p id="standingsSubtitle" class="text-xs text-slate-300">Peringkat teratas tiap grup berhak melaju ke babak gugur.</p>
-      </div>
-      <div id="standingsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
-    </section>
-
-    <!-- TAB 4: JADWAL & HASIL -->
-    <section id="tab-matches" class="tab-content hidden space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="font-display text-2xl font-bold uppercase text-yellow-300">Jadwal &amp; Hasil Pertandingan</h2>
-          <p class="text-xs text-slate-300">Alert batas waktu 1x24 jam, komunikasi antar lawan, reminder WA player, &amp; rekap hasil per tanggal.</p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="setMatchFilter('ALL')" id="filter-ALL" class="match-filter px-3 py-1.5 rounded-lg text-xs font-bold bg-yellow-300 text-slate-950">
-            Semua
-          </button>
-          <button type="button" onclick="setMatchFilter('SCHEDULED')" id="filter-SCHEDULED" class="match-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20">
-            Akan Dimainkan (Alert 24h)
-          </button>
-          <button type="button" onclick="setMatchFilter('FINISHED')" id="filter-FINISHED" class="match-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20">
-            Sudah Dimainkan
-          </button>
-        </div>
-      </div>
-
-      <!-- Banner Alert 1x24 Jam -->
-      <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-400/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-        <div class="text-amber-200">
-          <strong>ALERT JADWAL 1x24 JAM:</strong> Pastikan pertandingan selesai dalam 1x24 jam. Jika lawan tidak merespon/tanding, kirim reminder WA dan laporkan ke Admin untuk <strong>keputusan skor admin</strong>.
-        </div>
-        <span class="px-2.5 py-1 rounded bg-amber-400/20 text-amber-300 font-bold whitespace-nowrap">WINDOW: 24 JAM</span>
-      </div>
-
-      <!-- Daftar Jadwal / Pertandingan -->
-      <div id="matchesList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-
-      <!-- Rekap Hasil Pertandingan Per Tanggal -->
-      <div class="pt-4 border-t border-white/10 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="font-display text-xl font-bold uppercase text-cyan-300">Hasil Pertandingan Per Tanggal</h3>
-            <p class="text-xs text-slate-400">Ringkasan pertandingan selesai yang dikelompokkan berdasarkan tanggal.</p>
-          </div>
-          <select id="resultDateFilter" onchange="renderResultsByDate()"
-            class="px-3 py-1.5 rounded-lg bg-slate-950 border border-white/15 text-xs text-yellow-300 font-semibold">
-            <option value="ALL">Semua Tanggal</option>
-          </select>
-        </div>
-        <div id="resultsByDateContainer" class="space-y-4"></div>
-      </div>
-    </section>
-
-    <!-- TAB 5: BAGAN GUGUR -->
-    <section id="tab-knockout" class="tab-content hidden space-y-6">
-      <div>
-        <h2 class="font-display text-2xl font-bold uppercase text-yellow-300">Bagan Gugur (Knockout Stage)</h2>
-        <p class="text-xs text-slate-300">Babak gugur otomatis menyesuaikan jumlah peserta lolos dari fase grup atau drawing langsung.</p>
-      </div>
-      <div id="knockoutGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
-    </section>
-  </main>
-
-  <!-- MODAL REQUEST BUAT TURNAMEN BARU -->
-  <div id="requestEventModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="ef-glass rounded-2xl max-w-lg w-full p-6 space-y-4">
-      <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <h3 class="font-display text-xl font-bold uppercase text-yellow-300">Buat Bagan Turnamen Sendiri</h3>
-        <button type="button" onclick="closeRequestTournamentModal()" class="text-slate-400 hover:text-white text-lg font-bold">&times;</button>
-      </div>
-      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-        Ingin mengadakan turnamen eFootball sendiri tanpa mengganggu turnamen lain? Setelah donasi Saweria, Admin Utama akan membuatkan <strong>Event Room terpisah + PIN Panitia khusus event kamu saja</strong>.
-      </p>
-      <ol class="text-xs text-slate-200 space-y-2 list-decimal list-inside bg-slate-950/70 p-4 rounded-xl border border-white/10">
-        <li>Donate melalui <strong>Saweria</strong> dan cantumkan nama turnamen, jumlah slot, format grup/knockout, serta kontakmu.</li>
-        <li>Admin Utama membuatkan room turnamen khusus untukmu dan memberikan <strong>PIN Panitia event tersebut</strong>.</li>
-        <li>Kamu login pakai <strong>PIN Panitia event tersebut</strong> untuk mengatur jadwal, skor, drawing, &amp; live stream event milikmu saja.</li>
-      </ol>
-      <div class="flex flex-wrap gap-2 pt-2">
-        <a href="https://saweria.co/qidamz" target="_blank" rel="noopener noreferrer"
-          class="flex-1 text-center py-2.5 px-4 rounded-xl ef-btn-yellow font-display text-sm uppercase">
-          1. Donate di Saweria
-        </a>
-        <button type="button" onclick="closeRequestTournamentModal(); openAdminModal();"
-          class="py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold uppercase">
-          2. Buka Panel Login
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ADMIN & PANITIA MODAL -->
-  <div id="adminModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div id="adminModalContent" class="ef-glass rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-6">
-      <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <div>
-          <h3 class="font-display text-xl font-bold uppercase text-yellow-300">Panel Kontrol Admin &amp; Panitia</h3>
-          <p id="adminActiveEventInfo" class="text-[11px] text-cyan-300">Event Aktif: -</p>
-        </div>
-        <button type="button" onclick="closeAdminModal()" class="text-slate-400 hover:text-white text-lg font-bold">&times;</button>
-      </div>
-
-      <div id="adminStatusBanner" class="hidden px-4 py-2.5 rounded-xl text-xs font-semibold border"></div>
-
-      <div class="space-y-2">
-        <label class="block text-xs font-semibold uppercase text-slate-300">PIN Login (Admin Utama atau PIN Panitia Event Aktif)</label>
-        <div class="flex flex-col sm:flex-row gap-2">
-          <input id="adminPinInput" type="password" oninput="applyAdminSession()" placeholder="Masukkan PIN kamu..."
-            class="flex-1 px-3.5 py-2 rounded-xl bg-slate-950 border border-white/15 text-sm" />
-          <button type="button" onclick="applyAdminSession(true)" class="px-4 py-2 rounded-xl bg-cyan-400 text-slate-950 font-bold text-xs uppercase">
-            Verifikasi Mode PIN
-          </button>
-        </div>
-        <p id="pinRoleIndicator" class="text-[11px] text-slate-400">
-          Mode saat ini: <strong class="text-white">Panitia Event Aktif</strong> (hanya kelola event yang sedang dipilih; menu buat event baru khusus Admin Utama).
+        <p class="note" style="margin-bottom: 12px;">
+          Sesuai konfigurasi <code>EVENTS</code> (<code>GroupCount: 4</code>, <code>AdvancePerGroup: 2</code>), juara dan runner-up tiap grup lolos ke fase gugur.
         </p>
+        <div id="knockoutList"></div>
       </div>
-
-      <!-- 1. KELOLA EVENT AKTIF -->
-      <div class="space-y-3 border-t border-white/10 pt-4">
-        <div class="text-xs font-bold uppercase text-pink-300">1. Pengaturan Rules Event, YouTube Live &amp; Kode VIP Saweria</div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-          <div>
-            <label class="block text-slate-400 mb-1">Max Player</label>
-            <input id="cfgMaxPlayer" type="number" min="2" max="128" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15" />
-          </div>
-          <div>
-            <label class="block text-slate-400 mb-1">Jumlah Grup (0 = Knockout)</label>
-            <input id="cfgGroupCount" type="number" min="0" max="16" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15" />
-          </div>
-          <div>
-            <label class="block text-slate-400 mb-1">Lolos per Grup</label>
-            <select id="cfgAdvancePerGroup" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15">
-              <option value="1">Top 1</option>
-              <option value="2">Top 2</option>
-              <option value="3">Top 3</option>
-              <option value="4">Top 4</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-slate-400 mb-1">Sistem Leg Grup</label>
-            <select id="cfgLegs" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15">
-              <option value="1">1 Leg (Single)</option>
-              <option value="2">2 Leg (Home-Away)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-slate-400 mb-1">Poin Menang / Seri / Kalah</label>
-            <div class="grid grid-cols-3 gap-1">
-              <input id="cfgPtsWin" type="number" value="3" class="px-2 py-2 rounded-lg bg-slate-950 border border-white/15 text-center" />
-              <input id="cfgPtsDraw" type="number" value="1" class="px-2 py-2 rounded-lg bg-slate-950 border border-white/15 text-center" />
-              <input id="cfgPtsLoss" type="number" value="0" class="px-2 py-2 rounded-lg bg-slate-950 border border-white/15 text-center" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-slate-400 mb-1">Kode Master VIP Hari Ini</label>
-            <input id="cfgVipCode" type="text" placeholder="VIPCUP26" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 uppercase font-bold text-yellow-300" />
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-slate-400 mb-1">Link / ID YouTube Live</label>
-            <input id="cfgYoutubeId" type="text" placeholder="https://youtube.com/live/xxxxx atau ID 11 karakter" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15" />
-          </div>
-          <div>
-            <label class="block text-slate-400 mb-1">Kunci Live (Saweria VIP)</label>
-            <select id="cfgLiveLocked" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15">
-              <option value="true">Wajib Kode VIP</option>
-              <option value="false">Gratis (Terbuka)</option>
-            </select>
-          </div>
-        </div>
-        <button type="button" onclick="saveEventSettings(this)" class="admin-action-btn w-full py-2.5 rounded-xl ef-btn-yellow text-xs uppercase">
-          Simpan Rules &amp; Pengaturan Live Event Ini
-        </button>
-      </div>
-
-      <!-- 2. AKSI DRAWING & SKOR -->
-      <div class="space-y-2 border-t border-white/10 pt-4">
-        <div class="text-xs font-bold uppercase text-cyan-300">2. Aksi Drawing &amp; Status Pendaftaran</div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <button type="button" onclick="adminAction('draw_groups', {}, this)" class="admin-action-btn py-2.5 px-3 rounded-xl ef-btn-yellow text-xs uppercase">
-            Drawing Grup &amp; Buat Jadwal
-          </button>
-          <button type="button" onclick="adminAction('draw_knockout', { round: 'OPENING' }, this)" class="admin-action-btn py-2.5 px-3 rounded-xl ef-btn-magenta text-xs uppercase">
-            Drawing Babak Gugur (Dari Klasemen)
-          </button>
-          <button type="button" onclick="adminAction('draw_knockout', { round: 'NEXT' }, this)" class="admin-action-btn py-2.5 px-3 rounded-xl bg-cyan-400 text-slate-950 font-bold text-xs uppercase">
-            Drawing Babak Gugur Berikutnya
-          </button>
-          <div class="flex gap-2">
-            <button type="button" onclick="adminAction('toggle_registration', { status: 'OPEN' }, this)" class="admin-action-btn flex-1 py-2 px-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold">
-              Buka Daftar
-            </button>
-            <button type="button" onclick="adminAction('toggle_registration', { status: 'CLOSED' }, this)" class="admin-action-btn flex-1 py-2 px-2 rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs font-bold">
-              Tutup Daftar
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-white/10 pt-4">
-        <div class="space-y-2">
-          <div class="text-xs font-bold uppercase text-yellow-300">3. Input Skor Grup (Termasuk Keputusan Admin)</div>
-          <select id="adminGroupMatchSelect" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs"></select>
-          <div class="grid grid-cols-2 gap-2">
-            <input id="adminGroupScore1" type="number" min="0" placeholder="Skor 1" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs" />
-            <input id="adminGroupScore2" type="number" min="0" placeholder="Skor 2" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs" />
-          </div>
-          <label class="flex items-center gap-2 text-[11px] text-amber-200 cursor-pointer">
-            <input id="adminGroupDecisionFlag" type="checkbox" class="rounded accent-yellow-300" />
-            <span>Tandai sebagai Keputusan Admin (No-Show / Lewat 1x24 Jam)</span>
-          </label>
-          <button type="button" onclick="submitGroupScore(this)" class="admin-action-btn w-full py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold uppercase">
-            Simpan Skor Grup
-          </button>
-        </div>
-
-        <div class="space-y-2">
-          <div class="text-xs font-bold uppercase text-pink-300">4. Input Skor Knockout</div>
-          <select id="adminKoMatchSelect" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs"></select>
-          <div class="grid grid-cols-2 gap-2">
-            <input id="adminKoScore1" type="number" min="0" placeholder="Skor 1" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs" />
-            <input id="adminKoScore2" type="number" min="0" placeholder="Skor 2" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs" />
-          </div>
-          <button type="button" onclick="submitKnockoutScore(this)" class="admin-action-btn w-full py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold uppercase">
-            Simpan Skor Knockout
-          </button>
-        </div>
-      </div>
-
-      <!-- 5. BUAT EVENT TURNAMEN BARU (KHUSUS ADMIN UTAMA) -->
-      <div id="masterCreateEventBox" class="space-y-3 border-t border-yellow-300/30 pt-4 bg-yellow-300/5 p-4 rounded-xl">
-        <div class="flex items-center justify-between">
-          <div class="text-xs font-bold uppercase text-yellow-300">5. Buat Bagan / Event Turnamen Baru (Khusus Admin Utama)</div>
-          <span class="text-[10px] px-2 py-0.5 rounded bg-yellow-300/20 text-yellow-200 font-semibold">MASTER ONLY</span>
-        </div>
-        <p class="text-[11px] text-slate-300">
-          Setelah teman donasi di Saweria, buat room turnamen baru di sini dan berikan <strong>PIN Panitia Khusus</strong> agar ia hanya bisa mengelola event miliknya sendiri.
-        </p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-          <input id="newEvtName" type="text" placeholder="Nama Turnamen Baru (misal: Cilegon Cup)" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15" />
-          <input id="newEvtOrganizer" type="text" placeholder="Nama Penyelenggara / Teman" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15" />
-          <input id="newEvtMaxPlayer" type="number" min="2" max="128" value="16" placeholder="Max Player (misal 16)" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15" />
-          <input id="newEvtGroupCount" type="number" min="0" max="16" value="4" placeholder="Jumlah Grup (0 = Knockout)" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15" />
-          <select id="newEvtAdvance" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15">
-            <option value="2">Lolos Top 2 per Grup</option>
-            <option value="1">Lolos Top 1 per Grup</option>
-          </select>
-          <input id="newEvtPin" type="text" placeholder="Buat PIN Panitia Khusus Teman (wajib)" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15" />
-        </div>
-        <button type="button" onclick="createNewTournamentEvent(this)" class="admin-action-btn w-full py-2.5 rounded-xl ef-btn-magenta text-xs uppercase">
-          + Buat Room Turnamen Baru Sekarang
-        </button>
-      </div>
-    </div>
+    </section>
   </div>
 
   <script>
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxptkRXDfwE6HrSyUJI9b_pEksmQAp1BTH3tQ8PTINZekb7O2GpxomuByviBpJTa59I2Q/exec";
-    let activeEventId = localStorage.getItem("ef_active_event_id") || "";
-    let unlockedYoutubeId = "";
-
-    let tournamentState = {
-      events: [],
-      config: {
-        eventId: "EVT-MAIN-2026",
-        tournamentName: "eFootball Championship Cup 2026",
-        organizer: "Official Admin",
-        maxPlayer: 32,
-        groupCount: 8,
-        advancePerGroup: 2,
-        legs: 1,
-        ptsWin: 3,
-        ptsDraw: 1,
-        ptsLoss: 0,
-        statusPendaftaran: "OPEN",
-        faseTurnamen: "REGISTRATION",
-        registeredCount: 0,
-        remainingSlots: 32,
-        liveTitle: "Live Match Arena",
-        liveLocked: true,
-        liveYoutubeId: "",
-        hasLiveStream: false,
-        saweriaUrl: "https://saweria.co/qidamz"
-      },
-      players: [],
-      takenClubs: [],
-      standings: [],
-      groupMatches: [],
-      knockoutMatches: []
+    // =========================================================================
+    // 1. KONFIGURASI & DATA AWAL SESUAI DATABASE SPREADSHEET
+    // =========================================================================
+    const CONFIG = {
+      // Isi WEB_APP_URL jika sudah menghubungkan ke Google Apps Script Web App
+      WEB_APP_URL: ""
     };
 
-    let currentMatchFilter = "ALL";
-    let adminDecisionMatchIds = JSON.parse(localStorage.getItem("ef_admin_decision_matches") || "[]");
+    const EVENT_DATA = {
+      EventID: "EVT-MAIN-2026",
+      TournamentName: "eFootball Championship Cup 2026",
+      Organizer: "Official Admin",
+      MaxPlayer: 16,
+      GroupCount: 4,
+      AdvancePerGroup: 2,
+      Legs: 1,
+      PtsWin: 3,
+      PtsDraw: 1,
+      PtsLoss: 0,
+      StatusPendaftaran: "CLOSED",
+      FaseTurnamen: "GROUP_STAGE",
+      SaweriaUrl: "https://saweria.co/qidamz"
+    };
 
-    // ==================== BACKGROUND MUSIC (MP3 + WEB AUDIO SYNTH FALLBACK) ====================
-    let bgmPlaying = false;
-    let bgmAudioCtx = null;
-    let bgmGainNode = null;
-    let bgmLoopTimer = null;
-
-    function startSynthBgm() {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      if (!bgmAudioCtx) {
-        bgmAudioCtx = new AudioCtx();
-        bgmGainNode = bgmAudioCtx.createGain();
-        bgmGainNode.gain.value = Number(document.getElementById("bgmVolumeRange").value || 0.35) * 0.14;
-        bgmGainNode.connect(bgmAudioCtx.destination);
-      }
-      if (bgmAudioCtx.state === "suspended") {
-        bgmAudioCtx.resume();
-      }
-
-      const notes = [220.0, 277.18, 329.63, 440.0, 329.63, 277.18, 246.94, 369.99];
-      let step = 0;
-
-      const playStep = () => {
-        if (!bgmPlaying || !bgmAudioCtx || !bgmGainNode) return;
-        const now = bgmAudioCtx.currentTime;
-        const osc = bgmAudioCtx.createOscillator();
-        const env = bgmAudioCtx.createGain();
-
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(notes[step % notes.length], now);
-
-        env.gain.setValueAtTime(0.001, now);
-        env.gain.exponentialRampToValueAtTime(0.45, now + 0.03);
-        env.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-
-        osc.connect(env);
-        env.connect(bgmGainNode);
-
-        osc.start(now);
-        osc.stop(now + 0.3);
-        step++;
-      };
-
-      playStep();
-      clearInterval(bgmLoopTimer);
-      bgmLoopTimer = setInterval(playStep, 300);
-    }
-
-    function stopSynthBgm() {
-      clearInterval(bgmLoopTimer);
-      bgmLoopTimer = null;
-    }
-
-    function toggleBackgroundMusic() {
-      const btn = document.getElementById("btnBgmToggle");
-      const audioEl = document.getElementById("bgmAudioEl");
-      const vol = Number(document.getElementById("bgmVolumeRange").value || 0.35);
-
-      if (!bgmPlaying) {
-        bgmPlaying = true;
-        audioEl.volume = vol;
-        audioEl.play().then(() => {
-          btn.textContent = "BGM: ON";
-          showToast("Background Music aktif!");
-        }).catch(() => {
-          startSynthBgm();
-          btn.textContent = "BGM: ON";
-          showToast("Background Music (Synth Arena) aktif!");
-        });
-      } else {
-        bgmPlaying = false;
-        audioEl.pause();
-        stopSynthBgm();
-        btn.textContent = "BGM: OFF";
-        showToast("Background Music dimatikan.");
-      }
-    }
-
-    function updateBgmVolume(val) {
-      const num = Number(val);
-      const audioEl = document.getElementById("bgmAudioEl");
-      if (audioEl) audioEl.volume = num;
-      if (bgmGainNode && bgmAudioCtx) {
-        bgmGainNode.gain.setTargetAtTime(num * 0.14, bgmAudioCtx.currentTime, 0.04);
-      }
-    }
-
-    // ==================== TEASER ====================
-    const TEASER_DURATION_MS = 15000;
-    const LEGEND_SCENES = [
-      {
-        img: "./card_ronaldinho.png",
-        scene: "HIGHLIGHT 1 OF 4 &bull; ICONIC ERA",
-        badge: "BIG TIME LEGEND",
-        name: "R. RONALDINHO",
-        headline: 'THE ART OF <span class="text-yellow-300">LEGENDARY</span> PLAY',
-        subtext: "Aksi ikonik penuh kreasi di ruang sempit. Siapkan skuad terbaikmu dan klaim satu slot klub unik!"
-      },
-      {
-        img: "./card_messi.png",
-        scene: "HIGHLIGHT 2 OF 4 &bull; VISION MASTER",
-        badge: "EPIC PLAYMAKER",
-        name: "L. MESSI",
-        headline: 'CONTROL THE <span class="text-cyan-300">TEMPO</span> OF THE PITCH',
-        subtext: "Setiap umpan menentukan nasib. Kumpulkan poin maksimal di fase grup!"
-      },
-      {
-        img: "./card_maldini.png",
-        scene: "HIGHLIGHT 3 OF 4 &bull; IRON WALL",
-        badge: "SHOW TIME LEGEND",
-        name: "P. MALDINI",
-        headline: 'BUILT FOR <span class="text-pink-400">KNOCKOUT</span> PRESSURE',
-        subtext: "Tonton langsung big match melalui Live Match VIP dengan dukungan Saweria!"
-      },
-      {
-        img: "./card_cup.png",
-        scene: "HIGHLIGHT 4 OF 4 &bull; MULTI-EVENT HUB",
-        badge: "CUP CHAMPION EDITION",
-        name: "EFOOTBALL CUP",
-        headline: 'ENTER THE <span class="text-yellow-300">CHAMPIONSHIP</span> LOBBY',
-        subtext: "Pilih turnamen aktif, daftar klubmu, atau buat bagan turnamenmu sendiri."
-      }
+    // Data sheet PLAYERS
+    const PLAYERS_DATA = [
+      { EventID: "EVT-MAIN-2026", PlayerID: "PL-01", NamaPlayer: "QIDAMZ", NamaKlub: "DAMCOK", Playstyle: "Long Ball", Avatar3D: "efootball_player_3d.glb", Grup: "D" },
+      { EventID: "EVT-MAIN-2026", PlayerID: "PL-02", NamaPlayer: "Zizau", NamaKlub: "Man.city", Playstyle: "Possession Game", Avatar3D: "efootball_player_3d.glb", Grup: "D" },
+      { EventID: "EVT-MAIN-2026", PlayerID: "PL-03", NamaPlayer: "Rohman", NamaKlub: "Chicken Katsu", Playstyle: "Long Ball Counter", Avatar3D: "efootball_player_3d.glb", Grup: "D" },
+      { EventID: "EVT-MAIN-2026", PlayerID: "PL-04", NamaPlayer: "Mus", NamaKlub: "Jeck everybody", Playstyle: "Quick Counter", Avatar3D: "efootball_player_3d.glb", Grup: "C" },
+      { EventID: "EVT-MAIN-2026", PlayerID: "PL-05", NamaPlayer: "Veemon", NamaKlub: "Pipa Air Rucika", Playstyle: "Quick Counter", Avatar3D: "efootball_player_3d.glb", Grup: "A" },
+      { EventID: "EVT-MAIN-2026", PlayerID: "PL-06", NamaPlayer: "ATTAR1901", NamaKlub: "ATTAR1901", Playstyle: "Quick Counter", Avatar3D: "efootball_player_3d.glb", Grup: "B" },
+      { EventID: "EVT-MAIN-2026", PlayerID: "PL-07", NamaPlayer: "Kontrol kuda", NamaKlub: "Kontrol kuda gaming", Playstyle: "Long Ball Counter", Avatar3D: "efootball_player_3d.glb", Grup: "D" },
+      { EventID: "EVT-MAIN-2026", PlayerID: "PL-08", NamaPlayer: "daniellest", NamaKlub: "Jakartans", Playstyle: "Long Ball Counter", Avatar3D: "efootball_player_3d.glb", Grup: "C" },
+      { EventID: "EVT-MAIN-2026", PlayerID: "PL-09", NamaPlayer: "ZOLDYCK FAMILY", NamaKlub: "ANFIELD ROAD", Playstyle: "Quick Counter", Avatar3D: "efootball_player_3d.glb", Grup: "B" },
+      { EventID: "EVT-MAIN-2026", PlayerID: "PL-10", NamaPlayer: "darderrdor", NamaKlub: "Maung Bandung", Playstyle: "Quick Counter", Avatar3D: "efootball_player_3d.glb", Grup: "B" },
+      { EventID: "EVT-MAIN-2026", PlayerID: "PL-11", NamaPlayer: "semleho is back", NamaKlub: "Semleho", Playstyle: "Long Ball Counter", Avatar3D: "efootball_player_3d.glb", Grup: "B" },
+      { EventID: "EVT-MAIN-2026", PlayerID: "PL-12", NamaPlayer: "Abay ajj", NamaKlub: "Hkm_08", Playstyle: "Long Ball Counter", Avatar3D: "efootball_player_3d.glb", Grup: "A" },
+      { EventID: "EVT-MAIN-2026", PlayerID: "P-001", NamaPlayer: "Gal_007", NamaKlub: "BravePink Fc", Playstyle: "Quick Counter", Avatar3D: "efootball_player_3d.glb", Grup: "C" },
+      { EventID: "EVT-MAIN-2026", PlayerID: "P-014", NamaPlayer: "Imron", NamaKlub: "Enjoy Jakartans", Playstyle: "Possession Game", Avatar3D: "efootball_player_3d.glb", Grup: "A" },
+      { EventID: "EVT-MAIN-2026", PlayerID: "P-015", NamaPlayer: "Masboy", NamaKlub: "MBY FC", Playstyle: "Quick Counter", Avatar3D: "efootball_player_3d.glb", Grup: "A" },
+      { EventID: "EVT-MAIN-2026", PlayerID: "P-016", NamaPlayer: "MILAN1889", NamaKlub: "MILAN1889", Playstyle: "Quick Counter", Avatar3D: "efootball_player_3d.glb", Grup: "C" }
     ];
 
-    let teaserInterval = null;
-    let teaserStartTime = 0;
-    let teaserVideoMode = false;
+    // Data sheet STANDINGS (kolom PlayerID sudah dipisah dari Pos)
+    let standingsState = [
+      { EventID: "EVT-MAIN-2026", Grup: "A", Pos: 1, PlayerID: "PL-05", NamaPlayer: "Veemon", NamaKlub: "Pipa Air Rucika", MP: 0, W: 0, D: 0, L: 0, GF: 0, GA: 0, GD: 0, Pts: 0 },
+      { EventID: "EVT-MAIN-2026", Grup: "A", Pos: 2, PlayerID: "P-014", NamaPlayer: "Imron", NamaKlub: "Enjoy Jakartans", MP: 0, W: 0, D: 0, L: 0, GF: 0, GA: 0, GD: 0, Pts: 0 },
+      { EventID: "EVT-MAIN-2026", Grup: "A", Pos: 3, PlayerID: "PL-12", NamaPlayer: "Abay ajj", NamaKlub: "Hkm_08", MP: 0, W: 0, D: 0, L: 0, GF: 0, GA: 0, GD: 0, Pts: 0 },
+      { EventID: "EVT-MAIN-2026", Grup: "A", Pos: 4, PlayerID: "P-015", NamaPlayer: "Masboy", NamaKlub: "MBY FC", MP: 0, W: 0, D: 0, L: 0, GF: 0, GA: 0, GD: 0, Pts: 0 },
 
-    function toggleTeaserMode() {
-      const vidBox = document.getElementById("teaserVideoBox");
-      const cardBox = document.getElementById("legendCardShowcase");
-      const vid = document.getElementById("teaserVideoPlayer");
-      const btn = document.getElementById("btnTeaserMode");
+      { EventID: "EVT-MAIN-2026", Grup: "B", Pos: 1, PlayerID: "PL-10", NamaPlayer: "darderrdor", NamaKlub: "Maung Bandung", MP: 0, W: 0, D: 0, L: 0, GF: 0, GA: 0, GD: 0, Pts: 0 },
+      { EventID: "EVT-MAIN-2026", Grup: "B", Pos: 2, PlayerID: "PL-09", NamaPlayer: "ZOLDYCK FAMILY", NamaKlub: "ANFIELD ROAD", MP: 0, W: 0, D: 0, L: 0, GF: 0, GA: 0, GD: 0, Pts: 0 },
+      { EventID: "EVT-MAIN-2026", Grup: "B", Pos: 3, PlayerID: "PL-06", NamaPlayer: "ATTAR1901", NamaKlub: "ATTAR1901", MP: 0, W: 0, D: 0, L: 0, GF: 0, GA: 0, GD: 0, Pts: 0 },
+      { EventID: "EVT-MAIN-2026", Grup: "B", Pos: 4, PlayerID: "PL-11", NamaPlayer: "semleho is back", NamaKlub: "Semleho", MP: 0, W: 0, D: 0, L: 0, GF: 0, GA: 0, GD: 0, Pts: 0 },
 
-      teaserVideoMode = !teaserVideoMode;
-      if (teaserVideoMode) {
-        cardBox.classList.add("hidden");
-        vidBox.classList.remove("hidden");
-        vid.play().catch(() => {
-          showToast("Video teaser belum di-upload, kembali ke mode Kartu.", true);
-          teaserVideoMode = false;
-          vidBox.classList.add("hidden");
-          cardBox.classList.remove("hidden");
-          btn.textContent = "Mode: Kartu";
-        });
-        btn.textContent = "Mode: Video";
-      } else {
-        vid.pause();
-        vidBox.classList.add("hidden");
-        cardBox.classList.remove("hidden");
-        btn.textContent = "Mode: Kartu";
-      }
-    }
+      { EventID: "EVT-MAIN-2026", Grup: "C", Pos: 1, PlayerID: "PL-08", NamaPlayer: "daniellest", NamaKlub: "Jakartans", MP: 0, W: 0, D: 0, L: 0, GF: 0, GA: 0, GD: 0, Pts: 0 },
+      { EventID: "EVT-MAIN-2026", Grup: "C", Pos: 2, PlayerID: "PL-04", NamaPlayer: "Mus", NamaKlub: "Jeck everybody", MP: 0, W: 0, D: 0, L: 0, GF: 0, GA: 0, GD: 0, Pts: 0 },
+      { EventID: "EVT-MAIN-2026", Grup: "C", Pos: 3, PlayerID: "P-016", NamaPlayer: "MILAN1889", NamaKlub: "MILAN1889", MP: 0, W: 0, D: 0, L: 0, GF: 0, GA: 0, GD: 0, Pts: 0 },
+      { EventID: "EVT-MAIN-2026", Grup: "C", Pos: 4, PlayerID: "P-001", NamaPlayer: "Gal_007", NamaKlub: "BravePink Fc", MP: 0, W: 0, D: 0, L: 0, GF: 0, GA: 0, GD: 0, Pts: 0 },
 
-    function applyLegendScene(index) {
-      const item = LEGEND_SCENES[index % LEGEND_SCENES.length];
-      document.getElementById("legendCardImg").src = item.img;
-      document.getElementById("teaserSceneLabel").innerHTML = item.scene;
-      document.getElementById("legendRarityBadge").textContent = item.badge;
-      document.getElementById("legendName").textContent = item.name;
-      document.getElementById("teaserHeadline").innerHTML = item.headline;
-      document.getElementById("teaserSubtext").textContent = item.subtext;
-    }
+      { EventID: "EVT-MAIN-2026", Grup: "D", Pos: 1, PlayerID: "PL-03", NamaPlayer: "Rohman", NamaKlub: "Chicken Katsu", MP: 0, W: 0, D: 0, L: 0, GF: 0, GA: 0, GD: 0, Pts: 0 },
+      { EventID: "EVT-MAIN-2026", Grup: "D", Pos: 2, PlayerID: "PL-07", NamaPlayer: "Kontrol kuda", NamaKlub: "Kontrol kuda gaming", MP: 0, W: 0, D: 0, L: 0, GF: 0, GA: 0, GD: 0, Pts: 0 },
+      { EventID: "EVT-MAIN-2026", Grup: "D", Pos: 3, PlayerID: "PL-01", NamaPlayer: "QIDAMZ", NamaKlub: "DAMCOK", MP: 0, W: 0, D: 0, L: 0, GF: 0, GA: 0, GD: 0, Pts: 0 },
+      { EventID: "EVT-MAIN-2026", Grup: "D", Pos: 4, PlayerID: "PL-02", NamaPlayer: "Zizau", NamaKlub: "Man.city", MP: 0, W: 0, D: 0, L: 0, GF: 0, GA: 0, GD: 0, Pts: 0 }
+    ];
 
-    function startTeaser(durationMs = TEASER_DURATION_MS) {
-      clearInterval(teaserInterval);
-      const overlay = document.getElementById("teaserOverlay");
-      overlay.classList.remove("hidden", "teaser-exit");
-      teaserStartTime = performance.now();
-      let lastSceneIdx = 0;
-      applyLegendScene(0);
+    // Data sheet GROUP_MATCHES (diatur per hari agar maksimal 1 match/hari per player)
+    let matchesState = [
+      // HARI 1 (1 laga tiap grup -> 8 player berbeda)
+      { EventID: "EVT-MAIN-2026", MatchID: "M-001", Grup: "A", Leg: 1, Hari: "Hari 1", Player1: "Veemon", Klub1: "Pipa Air Rucika", Skor1: "", Skor2: "", Player2: "Imron", Klub2: "Enjoy Jakartans", Status: "SCHEDULED", JadwalMain: "Hari 1" },
+      { EventID: "EVT-MAIN-2026", MatchID: "M-007", Grup: "B", Leg: 1, Hari: "Hari 1", Player1: "darderrdor", Klub1: "Maung Bandung", Skor1: "", Skor2: "", Player2: "ZOLDYCK FAMILY", Klub2: "ANFIELD ROAD", Status: "SCHEDULED", JadwalMain: "Hari 1" },
+      { EventID: "EVT-MAIN-2026", MatchID: "M-013", Grup: "C", Leg: 1, Hari: "Hari 1", Player1: "daniellest", Klub1: "Jakartans", Skor1: "", Skor2: "", Player2: "Mus", Klub2: "Jeck everybody", Status: "SCHEDULED", JadwalMain: "Hari 1" },
+      { EventID: "EVT-MAIN-2026", MatchID: "M-019", Grup: "D", Leg: 1, Hari: "Hari 1", Player1: "Rohman", Klub1: "Chicken Katsu", Skor1: "", Skor2: "", Player2: "Kontrol kuda", Klub2: "Kontrol kuda gaming", Status: "SCHEDULED", JadwalMain: "Hari 1" },
 
-      teaserInterval = setInterval(() => {
-        const elapsed = performance.now() - teaserStartTime;
-        const pct = Math.min(100, (elapsed / durationMs) * 100);
-        document.getElementById("teaserProgressBar").style.width = pct + "%";
+      // HARI 2
+      { EventID: "EVT-MAIN-2026", MatchID: "M-006", Grup: "A", Leg: 1, Hari: "Hari 2", Player1: "Abay ajj", Klub1: "Hkm_08", Skor1: "", Skor2: "", Player2: "Masboy", Klub2: "MBY FC", Status: "SCHEDULED", JadwalMain: "Hari 2" },
+      { EventID: "EVT-MAIN-2026", MatchID: "M-012", Grup: "B", Leg: 1, Hari: "Hari 2", Player1: "ATTAR1901", Klub1: "ATTAR1901", Skor1: "", Skor2: "", Player2: "semleho is back", Klub2: "Semleho", Status: "SCHEDULED", JadwalMain: "Hari 2" },
+      { EventID: "EVT-MAIN-2026", MatchID: "M-018", Grup: "C", Leg: 1, Hari: "Hari 2", Player1: "MILAN1889", Klub1: "MILAN1889", Skor1: "", Skor2: "", Player2: "Gal_007", Klub2: "BravePink Fc", Status: "SCHEDULED", JadwalMain: "Hari 2" },
+      { EventID: "EVT-MAIN-2026", MatchID: "M-024", Grup: "D", Leg: 1, Hari: "Hari 2", Player1: "QIDAMZ", Klub1: "DAMCOK", Skor1: "", Skor2: "", Player2: "Zizau", Klub2: "Man.city", Status: "SCHEDULED", JadwalMain: "Hari 2" },
 
-        const secElapsed = Math.min(15, Math.floor(elapsed / 1000));
-        document.getElementById("teaserTimerText").textContent = `00:${String(secElapsed).padStart(2, "0")} / 00:15`;
+      // HARI 3
+      { EventID: "EVT-MAIN-2026", MatchID: "M-002", Grup: "A", Leg: 1, Hari: "Hari 3", Player1: "Veemon", Klub1: "Pipa Air Rucika", Skor1: "", Skor2: "", Player2: "Abay ajj", Klub2: "Hkm_08", Status: "SCHEDULED", JadwalMain: "Hari 3" },
+      { EventID: "EVT-MAIN-2026", MatchID: "M-008", Grup: "B", Leg: 1, Hari: "Hari 3", Player1: "darderrdor", Klub1: "Maung Bandung", Skor1: "", Skor2: "", Player2: "ATTAR1901", Klub2: "ATTAR1901", Status: "SCHEDULED", JadwalMain: "Hari 3" },
+      { EventID: "EVT-MAIN-2026", MatchID: "M-014", Grup: "C", Leg: 1, Hari: "Hari 3", Player1: "daniellest", Klub1: "Jakartans", Skor1: "", Skor2: "", Player2: "MILAN1889", Klub2: "MILAN1889", Status: "SCHEDULED", JadwalMain: "Hari 3" },
+      { EventID: "EVT-MAIN-2026", MatchID: "M-020", Grup: "D", Leg: 1, Hari: "Hari 3", Player1: "Rohman", Klub1: "Chicken Katsu", Skor1: "", Skor2: "", Player2: "QIDAMZ", Klub2: "DAMCOK", Status: "SCHEDULED", JadwalMain: "Hari 3" },
 
-        const sceneIdx = Math.min(3, Math.floor((elapsed / durationMs) * LEGEND_SCENES.length));
-        if (sceneIdx !== lastSceneIdx) {
-          lastSceneIdx = sceneIdx;
-          applyLegendScene(sceneIdx);
-        }
-        if (elapsed >= durationMs) skipTeaser();
-      }, 90);
-    }
+      // HARI 4
+      { EventID: "EVT-MAIN-2026", MatchID: "M-005", Grup: "A", Leg: 1, Hari: "Hari 4", Player1: "Imron", Klub1: "Enjoy Jakartans", Skor1: "", Skor2: "", Player2: "Masboy", Klub2: "MBY FC", Status: "SCHEDULED", JadwalMain: "Hari 4" },
+      { EventID: "EVT-MAIN-2026", MatchID: "M-011", Grup: "B", Leg: 1, Hari: "Hari 4", Player1: "ZOLDYCK FAMILY", Klub1: "ANFIELD ROAD", Skor1: "", Skor2: "", Player2: "semleho is back", Klub2: "Semleho", Status: "SCHEDULED", JadwalMain: "Hari 4" },
+      { EventID: "EVT-MAIN-2026", MatchID: "M-017", Grup: "C", Leg: 1, Hari: "Hari 4", Player1: "Mus", Klub1: "Jeck everybody", Skor1: "", Skor2: "", Player2: "Gal_007", Klub2: "BravePink Fc", Status: "SCHEDULED", JadwalMain: "Hari 4" },
+      { EventID: "EVT-MAIN-2026", MatchID: "M-023", Grup: "D", Leg: 1, Hari: "Hari 4", Player1: "Kontrol kuda", Klub1: "Kontrol kuda gaming", Skor1: "", Skor2: "", Player2: "Zizau", Klub2: "Man.city", Status: "SCHEDULED", JadwalMain: "Hari 4" },
 
-    function skipTeaser() {
-      clearInterval(teaserInterval);
-      const vid = document.getElementById("teaserVideoPlayer");
-      if (vid) vid.pause();
-      const overlay = document.getElementById("teaserOverlay");
-      overlay.classList.add("teaser-exit");
-      setTimeout(() => overlay.classList.add("hidden"), 420);
-    }
+      // HARI 5
+      { EventID: "EVT-MAIN-2026", MatchID: "M-003", Grup: "A", Leg: 1, Hari: "Hari 5", Player1: "Veemon", Klub1: "Pipa Air Rucika", Skor1: "", Skor2: "", Player2: "Masboy", Klub2: "MBY FC", Status: "SCHEDULED", JadwalMain: "Hari 5" },
+      { EventID: "EVT-MAIN-2026", MatchID: "M-009", Grup: "B", Leg: 1, Hari: "Hari 5", Player1: "darderrdor", Klub1: "Maung Bandung", Skor1: "", Skor2: "", Player2: "semleho is back", Klub2: "Semleho", Status: "SCHEDULED", JadwalMain: "Hari 5" },
+      { EventID: "EVT-MAIN-2026", MatchID: "M-015", Grup: "C", Leg: 1, Hari: "Hari 5", Player1: "daniellest", Klub1: "Jakartans", Skor1: "", Skor2: "", Player2: "Gal_007", Klub2: "BravePink Fc", Status: "SCHEDULED", JadwalMain: "Hari 5" },
+      { EventID: "EVT-MAIN-2026", MatchID: "M-021", Grup: "D", Leg: 1, Hari: "Hari 5", Player1: "Rohman", Klub1: "Chicken Katsu", Skor1: "", Skor2: "", Player2: "Zizau", Klub2: "Man.city", Status: "SCHEDULED", JadwalMain: "Hari 5" },
 
-    function replayTeaser() {
-      startTeaser(TEASER_DURATION_MS);
-    }
+      // HARI 6
+      { EventID: "EVT-MAIN-2026", MatchID: "M-004", Grup: "A", Leg: 1, Hari: "Hari 6", Player1: "Imron", Klub1: "Enjoy Jakartans", Skor1: "", Skor2: "", Player2: "Abay ajj", Klub2: "Hkm_08", Status: "SCHEDULED", JadwalMain: "Hari 6" },
+      { EventID: "EVT-MAIN-2026", MatchID: "M-010", Grup: "B", Leg: 1, Hari: "Hari 6", Player1: "ZOLDYCK FAMILY", Klub1: "ANFIELD ROAD", Skor1: "", Skor2: "", Player2: "ATTAR1901", Klub2: "ATTAR1901", Status: "SCHEDULED", JadwalMain: "Hari 6" },
+      { EventID: "EVT-MAIN-2026", MatchID: "M-016", Grup: "C", Leg: 1, Hari: "Hari 6", Player1: "Mus", Klub1: "Jeck everybody", Skor1: "", Skor2: "", Player2: "MILAN1889", Klub2: "MILAN1889", Status: "SCHEDULED", JadwalMain: "Hari 6" },
+      { EventID: "EVT-MAIN-2026", MatchID: "M-022", Grup: "D", Leg: 1, Hari: "Hari 6", Player1: "Kontrol kuda", Klub1: "Kontrol kuda gaming", Skor1: "", Skor2: "", Player2: "QIDAMZ", Klub2: "DAMCOK", Status: "SCHEDULED", JadwalMain: "Hari 6" }
+    ];
 
-    function showToast(msg, isError = false) {
-      const box = document.getElementById("toastBox");
-      const inner = document.getElementById("toastInner");
-      inner.textContent = msg;
-      inner.className = isError
-        ? "px-4 py-3 rounded-xl shadow-2xl border text-sm font-semibold bg-rose-950/95 border-rose-500/50 text-rose-200"
-        : "px-4 py-3 rounded-xl shadow-2xl border text-sm font-semibold bg-slate-900/95 border-yellow-300/50 text-yellow-200";
-      box.classList.remove("hidden");
-      clearTimeout(window.toastTimer);
-      window.toastTimer = setTimeout(() => box.classList.add("hidden"), 4500);
+    let knockoutState = [];
 
-      const adminModal = document.getElementById("adminModal");
-      const banner = document.getElementById("adminStatusBanner");
-      if (adminModal && !adminModal.classList.contains("hidden") && banner) {
-        banner.textContent = msg;
-        banner.className = isError
-          ? "px-4 py-2.5 rounded-xl text-xs font-semibold border bg-rose-950/90 border-rose-500/60 text-rose-200"
-          : "px-4 py-2.5 rounded-xl text-xs font-semibold border bg-emerald-950/90 border-emerald-400/60 text-emerald-200";
-        banner.classList.remove("hidden");
-        const modalContent = document.getElementById("adminModalContent");
-        if (modalContent) modalContent.scrollTo({ top: 0, behavior: "smooth" });
-      }
-    }
+    // =========================================================================
+    // 2. MATCHING PLAYERID ANTARA SHEET PLAYERS DAN STANDINGS
+    // =========================================================================
+    function matchPlayersToStandings(players, standings) {
+      const byId = new Map(players.map(p => [String(p.PlayerID).trim(), p]));
+      const byNameGroup = new Map(
+        players.map(p => [`${String(p.NamaPlayer).trim().toLowerCase()}|${String(p.Grup).trim().toUpperCase()}`, p])
+      );
 
-    function switchTab(tabName) {
-      document.querySelectorAll(".tab-content").forEach(el => el.classList.add("hidden"));
-      document.getElementById("tab-" + tabName).classList.remove("hidden");
+      return standings.map(row => {
+        const keyNameGroup = `${String(row.NamaPlayer).trim().toLowerCase()}|${String(row.Grup).trim().toUpperCase()}`;
+        const matched = byId.get(String(row.PlayerID || "").trim()) || byNameGroup.get(keyNameGroup) || null;
 
-      document.querySelectorAll(".tab-btn").forEach(btn => {
-        if (btn.dataset.tab === tabName) {
-          btn.className = "tab-btn px-4 py-1.5 rounded-lg bg-yellow-300 text-slate-950 font-bold whitespace-nowrap";
-        } else {
-          btn.className = "tab-btn px-4 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-200 whitespace-nowrap";
-        }
-      });
-    }
-
-    function switchEvent(newEventId) {
-      activeEventId = newEventId;
-      unlockedYoutubeId = "";
-      localStorage.setItem("ef_active_event_id", newEventId);
-      refreshData();
-    }
-
-    async function refreshData() {
-      try {
-        const url = activeEventId
-          ? `${GAS_WEB_APP_URL}?eventId=${encodeURIComponent(activeEventId)}`
-          : GAS_WEB_APP_URL;
-        const res = await fetch(url);
-        const json = await res.json();
-        if (!json.success) throw new Error(json.error || "Gagal memuat data");
-        tournamentState = json.data;
-        activeEventId = tournamentState.config.eventId;
-        localStorage.setItem("ef_active_event_id", activeEventId);
-        renderAll();
-      } catch (err) {
-        showToast("Sync Error: " + err.message, true);
-      }
-    }
-
-    async function postAction(action, extra = {}) {
-      const targetEventId = activeEventId || tournamentState.config.eventId || "EVT-MAIN-2026";
-      const res = await fetch(GAS_WEB_APP_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action, eventId: targetEventId, ...extra })
-      });
-      const text = await res.text();
-      let json;
-      try {
-        json = JSON.parse(text);
-      } catch (e) {
-        throw new Error("Respon server tidak valid (pastikan Web App GAS sudah di-deploy ke Anyone).");
-      }
-      if (!json.success) throw new Error(json.error || "Aksi gagal");
-      tournamentState = json.data;
-      activeEventId = tournamentState.config.eventId;
-      localStorage.setItem("ef_active_event_id", activeEventId);
-      renderAll();
-      return json.result;
-    }
-
-    function checkClubAvailability() {
-      const val = document.getElementById("inpNamaKlub").value.trim().toLowerCase();
-      const msg = document.getElementById("clubCheckMsg");
-      const btn = document.getElementById("btnSubmitRegister");
-
-      if (!val) {
-        msg.textContent = "Pastikan nama klub belum terdaftar.";
-        msg.className = "text-[11px] mt-1 text-slate-400";
-        btn.disabled = false;
-        return;
-      }
-      if (tournamentState.takenClubs.includes(val)) {
-        msg.textContent = "Klub ini sudah dipakai peserta lain!";
-        msg.className = "text-[11px] mt-1 text-rose-400 font-semibold";
-        btn.disabled = true;
-      } else {
-        msg.textContent = "Nama klub tersedia!";
-        msg.className = "text-[11px] mt-1 text-emerald-400 font-semibold";
-        btn.disabled = false;
-      }
-    }
-
-    async function handleRegister(e) {
-      e.preventDefault();
-      const btn = document.getElementById("btnSubmitRegister");
-      btn.disabled = true;
-      btn.textContent = "MEMPROSES...";
-      try {
-        const payload = {
-          namaPlayer: document.getElementById("inpNamaPlayer").value.trim(),
-          noWa: document.getElementById("inpNoWa").value.trim(),
-          namaKlub: document.getElementById("inpNamaKlub").value.trim(),
-          playstyle: document.getElementById("inpPlaystyle").value,
-          avatar3d: document.getElementById("inpAvatar3d").value
+        return {
+          ...row,
+          PlayerID: matched ? matched.PlayerID : (row.PlayerID || "-"),
+          NamaPlayer: matched ? matched.NamaPlayer : row.NamaPlayer,
+          NamaKlub: matched ? matched.NamaKlub : row.NamaKlub,
+          Grup: matched ? matched.Grup : row.Grup,
+          Playstyle: matched ? matched.Playstyle : "-",
+          Avatar3D: matched ? matched.Avatar3D : "efootball_player_3d.glb"
         };
-        const result = await postAction("register", payload);
-        document.getElementById("registerForm").reset();
-        showToast(result.message || "Berhasil mendaftar!");
-      } catch (err) {
-        showToast(err.message, true);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Daftar & Lock Klub Sekarang";
-        checkClubAvailability();
-      }
+      });
     }
 
-    async function unlockLiveStream() {
-      const code = document.getElementById("vipCodeInput").value.trim();
-      if (!code) {
-        showToast("Masukkan Kode VIP terlebih dahulu.", true);
-        return;
+    // =========================================================================
+    // 3. ATURAN JADWAL: MAKSIMAL 1 MATCH / HARI PER PLAYER
+    // =========================================================================
+    function validateDailyPlayerLimit(matches) {
+      const byDay = new Map();
+      const violations = [];
+
+      for (const m of matches) {
+        const day = m.Hari || m.JadwalMain || "Tanpa Hari";
+        if (!byDay.has(day)) byDay.set(day, new Map());
+        const countMap = byDay.get(day);
+
+        [m.Player1, m.Player2].forEach(playerName => {
+          if (!playerName) return;
+          const nextCount = (countMap.get(playerName) || 0) + 1;
+          countMap.set(playerName, nextCount);
+          if (nextCount > 1) {
+            violations.push(`${day}: ${playerName} main ${nextCount}x`);
+          }
+        });
       }
-      try {
-        const res = await postAction("verify_vip_code", { code });
-        if (res.unlocked) {
-          unlockedYoutubeId = res.youtubeId;
-          showToast(res.message || "Akses VIP terbuka!");
-          renderLiveSection();
+
+      return {
+        valid: violations.length === 0,
+        violations
+      };
+    }
+
+    // Menyusun ulang jadwal agar tiap player main maksimal 1x per hari (backtracking)
+    function generateBalancedDailySchedule(matches) {
+      const clone = matches.map(m => ({ ...m }));
+      const totalDays = Math.ceil(clone.length / 4); // 24 laga -> 6 hari (4 laga/hari)
+      const dayNames = Array.from({ length: totalDays }, (_, i) => `Hari ${i + 1}`);
+      const dayPlayerCounts = dayNames.map(() => new Set());
+      const dayGroupCounts = dayNames.map(() => new Map());
+
+      // Urutkan laga dengan derajat pemain terbanyak terlebih dahulu
+      const playerFreq = new Map();
+      clone.forEach(m => {
+        playerFreq.set(m.Player1, (playerFreq.get(m.Player1) || 0) + 1);
+        playerFreq.set(m.Player2, (playerFreq.get(m.Player2) || 0) + 1);
+      });
+
+      const order = [...clone].sort((a, b) => {
+        const scoreA = (playerFreq.get(a.Player1) || 0) + (playerFreq.get(a.Player2) || 0);
+        const scoreB = (playerFreq.get(b.Player1) || 0) + (playerFreq.get(b.Player2) || 0);
+        return scoreB - scoreA;
+      });
+
+      function backtrack(idx) {
+        if (idx === order.length) return true;
+        const m = order[idx];
+
+        for (let d = 0; d < dayNames.length; d++) {
+          const pSet = dayPlayerCounts[d];
+          const gMap = dayGroupCounts[d];
+          const gCount = gMap.get(m.Grup) || 0;
+
+          if (pSet.has(m.Player1) || pSet.has(m.Player2)) continue;
+          if (gCount >= 1) continue; // 1 laga per grup per hari agar merata
+
+          pSet.add(m.Player1);
+          pSet.add(m.Player2);
+          gMap.set(m.Grup, gCount + 1);
+          m.Hari = dayNames[d];
+          m.JadwalMain = dayNames[d];
+
+          if (backtrack(idx + 1)) return true;
+
+          pSet.delete(m.Player1);
+          pSet.delete(m.Player2);
+          gMap.set(m.Grup, gCount);
         }
-      } catch (err) {
-        showToast(err.message, true);
-      }
-    }
-
-    // ==================== KOMUNIKASI ANTAR LAWAN & REMINDER WA (BY PLAYERID) ====================
-    function normalizeWaNumber(raw) {
-      let digits = String(raw ?? "").replace(/\D/g, "");
-      if (!digits) return "";
-      if (digits.startsWith("0")) {
-        digits = "62" + digits.slice(1);
-      } else if (digits.startsWith("8")) {
-        digits = "62" + digits;
-      }
-      return digits;
-    }
-
-    function normalizeIdKey(val) {
-      return String(val ?? "").trim().toUpperCase();
-    }
-
-    function normalizeNameKey(val) {
-      return String(val ?? "").trim().toLowerCase().replace(/\s+/g, " ");
-    }
-
-    function findPlayerFromSheetById({ playerId = "", playerName = "", clubName = "" } = {}) {
-      const players = tournamentState.players || [];
-      const targetId = normalizeIdKey(playerId);
-      const targetName = normalizeNameKey(playerName);
-      const targetClub = normalizeNameKey(clubName);
-
-      // Cocokkan berdasarkan PlayerID di sheet PLAYERS
-      if (targetId) {
-        const byId = players.find(p => normalizeIdKey(p.playerId) === targetId);
-        if (byId) return byId;
+        return false;
       }
 
-      // Fallback bila objek match belum menyertakan field PlayerID terpisah
-      if (targetName) {
-        const byName = players.find(p => normalizeNameKey(p.namaPlayer) === targetName);
-        if (byName) return byName;
-      }
-      if (targetClub) {
-        const byClub = players.find(p => normalizeNameKey(p.namaKlub) === targetClub);
-        if (byClub) return byClub;
+      if (backtrack(0)) {
+        const byMatchId = new Map(order.map(x => [x.MatchID, x]));
+        return clone.map(m => byMatchId.get(m.MatchID) || m);
       }
 
-      return null;
+      return clone;
     }
 
-    function getWaNumberByPlayerId(playerId, fallbackName = "", fallbackClub = "") {
-      const rec = findPlayerFromSheetById({ playerId, playerName: fallbackName, clubName: fallbackClub });
-      return rec ? normalizeWaNumber(rec.noWa) : "";
-    }
+    // =========================================================================
+    // 4. PERHITUNGAN KLASEMEN & KNOCKOUT
+    // =========================================================================
+    function recalculateStandings() {
+      const statsMap = new Map();
 
-    function openWaChat(phone, messageText, labelContext = "") {
-      const cleanPhone = normalizeWaNumber(phone);
-      const encoded = encodeURIComponent(messageText);
+      standingsState = standingsState.map(row => {
+        const fresh = {
+          ...row,
+          MP: 0, W: 0, D: 0, L: 0, GF: 0, GA: 0, GD: 0, Pts: 0
+        };
+        statsMap.set(fresh.NamaPlayer, fresh);
+        return fresh;
+      });
 
-      if (!cleanPhone) {
-        showToast(`Nomor WA ${labelContext || "pemain"} tidak ditemukan di sheet PLAYERS.`, true);
-      }
+      matchesState.forEach(m => {
+        if (m.Skor1 === "" || m.Skor2 === "" || m.Skor1 === null || m.Skor2 === null) return;
+        const s1 = Number(m.Skor1);
+        const s2 = Number(m.Skor2);
+        if (Number.isNaN(s1) || Number.isNaN(s2)) return;
 
-      const url = cleanPhone
-        ? `https://wa.me/${cleanPhone}?text=${encoded}`
-        : `https://wa.me/?text=${encoded}`;
+        const p1 = statsMap.get(m.Player1);
+        const p2 = statsMap.get(m.Player2);
+        if (!p1 || !p2) return;
 
-      window.open(url, "_blank", "noopener,noreferrer");
-    }
+        p1.MP += 1;
+        p2.MP += 1;
+        p1.GF += s1;
+        p1.GA += s2;
+        p2.GF += s2;
+        p2.GA += s1;
 
-    function sendMatchReminderWa(matchObj, targetSide) {
-      const isP1 = targetSide === "P1";
-      const playerId = isP1
-        ? (matchObj.player1Id || matchObj.player1_id || matchObj.idPlayer1 || "")
-        : (matchObj.player2Id || matchObj.player2_id || matchObj.idPlayer2 || "");
-      const playerName = isP1 ? matchObj.player1 : matchObj.player2;
-      const clubName = isP1 ? matchObj.klub1 : matchObj.klub2;
-      const oppName = isP1 ? matchObj.player2 : matchObj.player1;
-      const oppClub = isP1 ? matchObj.klub2 : matchObj.klub1;
-
-      const phone = getWaNumberByPlayerId(playerId, playerName, clubName);
-      const evtName = tournamentState.config.tournamentName || "eFootball Championship";
-
-      const msg = [
-        `*[REMINDER JADWAL 1x24 JAM - ${evtName}]*`,
-        `Halo *${playerName}* (${clubName}),`,
-        `Match *${matchObj.matchId}* (Grup ${matchObj.grup}) melawan *${oppName}* (${oppClub}) memiliki batas waktu pelaksanaan *1x24 jam*.`,
-        `Mohon segera koordinasi jadwal tanding & room. Jika tidak merespon atau tidak bermain melewati batas 1x24 jam, Admin akan mengambil keputusan skor.`
-      ].join("\n");
-
-      openWaChat(phone, msg, playerId || playerName);
-    }
-
-    function chatWithOpponentWa(matchObj, fromSide) {
-      const isFromP1 = fromSide === "P1";
-      const senderName = isFromP1 ? matchObj.player1 : matchObj.player2;
-      const senderClub = isFromP1 ? matchObj.klub1 : matchObj.klub2;
-      const oppId = isFromP1
-        ? (matchObj.player2Id || matchObj.player2_id || matchObj.idPlayer2 || "")
-        : (matchObj.player1Id || matchObj.player1_id || matchObj.idPlayer1 || "");
-      const oppName = isFromP1 ? matchObj.player2 : matchObj.player1;
-      const oppClub = isFromP1 ? matchObj.klub2 : matchObj.klub1;
-
-      const oppPhone = getWaNumberByPlayerId(oppId, oppName, oppClub);
-      const evtName = tournamentState.config.tournamentName || "eFootball Championship";
-
-      const msg = `Halo *${oppName}* (${oppClub}), saya *${senderName}* (${senderClub}) lawan tanding kamu di *${evtName}* [Match ${matchObj.matchId} - Grup ${matchObj.grup}]. Yuk koordinasi jadwal main & room!`;
-      openWaChat(oppPhone, msg, oppId || oppName);
-    }
-
-    // ==================== TANGGAL & REKAP HASIL PER TANGGAL ====================
-    function extractMatchDateKey(matchObj) {
-      const rawDate = matchObj.jadwalMain || matchObj.tanggal || matchObj.updatedAt || "";
-      if (rawDate) {
-        const parsed = new Date(rawDate);
-        if (!Number.isNaN(parsed.getTime())) {
-          return parsed.toISOString().slice(0, 10);
-        }
-        const matchIso = String(rawDate).match(/\d{4}-\d{2}-\d{2}/);
-        if (matchIso) return matchIso[0];
-      }
-      return new Date().toISOString().slice(0, 10);
-    }
-
-    function formatDisplayDate(dateKey) {
-      const parts = String(dateKey || "").split("-");
-      if (parts.length === 3) {
-        const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-        if (!Number.isNaN(dt.getTime())) {
-          return dt.toLocaleDateString("id-ID", {
-            weekday: "long",
-            day: "2-digit",
-            month: "long",
-            year: "numeric"
-          });
-        }
-      }
-      return dateKey;
-    }
-
-    function renderRulesTab() {
-      const cfg = tournamentState.config;
-      document.getElementById("rulesTitleHeading").textContent = `Rules Of Game — ${cfg.tournamentName}`;
-      document.getElementById("rulesDynamicMeta").textContent =
-        `Penyelenggara: ${cfg.organizer} • Status Daftar: ${cfg.statusPendaftaran} • Fase: ${cfg.faseTurnamen}`;
-
-      const formatItems = cfg.groupCount === 0
-        ? [
-            `Format turnamen: <strong>Langsung Knockout</strong> (Max ${cfg.maxPlayer} Player).`,
-            `Sistem gugur langsung sampai babak final.`
-          ]
-        : [
-            `Kuota maksimal: <strong>${cfg.maxPlayer} Player</strong> dibagi menjadi <strong>${cfg.groupCount} Grup</strong>.`,
-            `Peserta lolos fase grup: <strong>Top ${cfg.advancePerGroup}</strong> per grup dengan sistem <strong>${cfg.legs} Leg</strong>.`,
-            `Sistem poin: Menang = <strong>${cfg.ptsWin} pts</strong>, Seri = <strong>${cfg.ptsDraw} pts</strong>, Kalah = <strong>${cfg.ptsLoss} pts</strong>.`
-          ];
-
-      document.getElementById("rulesFormatList").innerHTML = formatItems.map(li => `<li>${li}</li>`).join("");
-    }
-
-    function renderAll() {
-      const cfg = tournamentState.config;
-
-      const switcher = document.getElementById("eventSwitcher");
-      if (tournamentState.events && tournamentState.events.length) {
-        switcher.innerHTML = tournamentState.events.map(ev =>
-          `<option value="${escapeHtml(ev.eventId)}" ${ev.eventId === cfg.eventId ? "selected" : ""}>
-            ${escapeHtml(ev.tournamentName)}
-          </option>`
-        ).join("");
-      }
-
-      document.getElementById("phaseBadge").textContent = "PHASE: " + cfg.faseTurnamen;
-      document.getElementById("slotCounter").textContent = `${cfg.registeredCount} / ${cfg.maxPlayer} Player`;
-      document.getElementById("gridCountText").textContent = cfg.registeredCount;
-      document.getElementById("gridMaxText").textContent = cfg.maxPlayer;
-      document.getElementById("organizerLabel").textContent = "By " + cfg.organizer;
-
-      const ruleText = cfg.groupCount === 0
-        ? `Langsung Knockout • Max ${cfg.maxPlayer} Player`
-        : `${cfg.groupCount} Grup • Top ${cfg.advancePerGroup} • ${cfg.legs} Leg`;
-      document.getElementById("rulesSummaryBadge").textContent = ruleText;
-      document.getElementById("formatFooterText").innerHTML = `Format: <strong class="text-yellow-300">${cfg.maxPlayer} Player &bull; ${ruleText}</strong>`;
-
-      const regBadge = document.getElementById("regStatusBadge");
-      const btnReg = document.getElementById("btnSubmitRegister");
-      if (cfg.statusPendaftaran === "OPEN" && cfg.remainingSlots > 0) {
-        regBadge.textContent = `OPEN (${cfg.remainingSlots} SLOT)`;
-        regBadge.className = "px-2.5 py-0.5 rounded-full font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40";
-        btnReg.disabled = false;
-      } else {
-        regBadge.textContent = "DITUTUP / PENUH";
-        regBadge.className = "px-2.5 py-0.5 rounded-full font-bold bg-rose-500/20 text-rose-300 border border-rose-400/40";
-        btnReg.disabled = true;
-      }
-
-      renderRulesTab();
-      renderLiveSection();
-      renderPlayersGrid();
-      renderStandings();
-      renderGroupMatches();
-      renderKnockout();
-      populateAdminPanel();
-    }
-
-    function renderLiveSection() {
-      const cfg = tournamentState.config;
-      document.getElementById("liveStreamTitle").textContent = cfg.liveTitle || "Live Match Arena";
-      document.getElementById("saweriaDonateBtn").href = cfg.saweriaUrl || "https://saweria.co/qidamz";
-
-      const gateBox = document.getElementById("liveGateBox");
-      const playerBox = document.getElementById("livePlayerContainer");
-      const embedWrapper = document.getElementById("youtubeEmbedWrapper");
-
-      const ytId = !cfg.liveLocked ? cfg.liveYoutubeId : unlockedYoutubeId;
-
-      if (!cfg.liveLocked || ytId) {
-        gateBox.classList.add("hidden");
-        playerBox.classList.remove("hidden");
-        if (ytId) {
-          embedWrapper.innerHTML = `
-            <iframe class="w-full h-full"
-              src="https://www.youtube.com/embed/${encodeURIComponent(ytId)}?autoplay=1&rel=0"
-              title="eFootball Live Stream"
-              frameborder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowfullscreen>
-            </iframe>`;
+        if (s1 > s2) {
+          p1.W += 1;
+          p2.L += 1;
+          p1.Pts += EVENT_DATA.PtsWin;
+          p2.Pts += EVENT_DATA.PtsLoss;
+        } else if (s2 > s1) {
+          p2.W += 1;
+          p1.L += 1;
+          p2.Pts += EVENT_DATA.PtsWin;
+          p1.Pts += EVENT_DATA.PtsLoss;
         } else {
-          embedWrapper.innerHTML = `<p class="text-sm text-slate-300 p-6 text-center">Akses VIP aktif, namun panitia belum memulai link YouTube Live saat ini.</p>`;
+          p1.D += 1;
+          p2.D += 1;
+          p1.Pts += EVENT_DATA.PtsDraw;
+          p2.Pts += EVENT_DATA.PtsDraw;
         }
-      } else {
-        gateBox.classList.remove("hidden");
-        playerBox.classList.add("hidden");
-      }
+      });
+
+      const groups = ["A", "B", "C", "D"];
+      const sortedAll = [];
+
+      groups.forEach(g => {
+        const gRows = standingsState
+          .filter(r => r.Grup === g)
+          .map(r => ({ ...r, GD: r.GF - r.GA }))
+          .sort((a, b) => {
+            if (b.Pts !== a.Pts) return b.Pts - a.Pts;
+            if (b.GD !== a.GD) return b.GD - a.GD;
+            if (b.GF !== a.GF) return b.GF - a.GF;
+            return a.NamaPlayer.localeCompare(b.NamaPlayer);
+          })
+          .map((r, idx) => ({ ...r, Pos: idx + 1 }));
+
+        sortedAll.push(...gRows);
+      });
+
+      standingsState = matchPlayersToStandings(PLAYERS_DATA, sortedAll);
+      renderAll();
     }
 
-    function renderPlayersGrid() {
-      const grid = document.getElementById("playersGrid");
-      if (!tournamentState.players.length) {
-        grid.innerHTML = `<div class="col-span-full ef-glass rounded-xl p-6 text-center text-sm text-slate-400">Belum ada peserta terdaftar di turnamen ini.</div>`;
-        return;
+    function generateKnockoutBracket() {
+      const topByGroup = {};
+      ["A", "B", "C", "D"].forEach(g => {
+        const rows = standingsState
+          .filter(r => r.Grup === g)
+          .sort((a, b) => a.Pos - b.Pos);
+        topByGroup[g] = rows.slice(0, EVENT_DATA.AdvancePerGroup);
+      });
+
+      // Pairings 8 Besar (QF): 1A vs 2B, 1C vs 2D, 1B vs 2A, 1D vs 2C
+      const pairs = [
+        { id: "QF-1", p1: topByGroup.A?.[0], p2: topByGroup.B?.[1] },
+        { id: "QF-2", p1: topByGroup.C?.[0], p2: topByGroup.D?.[1] },
+        { id: "QF-3", p1: topByGroup.B?.[0], p2: topByGroup.A?.[1] },
+        { id: "QF-4", p1: topByGroup.D?.[0], p2: topByGroup.C?.[1] }
+      ];
+
+      knockoutState = pairs.map(pair => ({
+        EventID: EVENT_DATA.EventID,
+        MatchID: pair.id,
+        Round: "QF",
+        Player1: pair.p1 ? `${pair.p1.NamaPlayer} (${pair.p1.PlayerID})` : "TBD",
+        Klub1: pair.p1 ? pair.p1.NamaKlub : "-",
+        Skor1: "",
+        Skor2: "",
+        Player2: pair.p2 ? `${pair.p2.NamaPlayer} (${pair.p2.PlayerID})` : "TBD",
+        Klub2: pair.p2 ? pair.p2.NamaKlub : "-",
+        Status: "SCHEDULED",
+        Winner: ""
+      }));
+
+      renderKnockout();
+    }
+
+    // =========================================================================
+    // 5. RENDER UI
+    // =========================================================================
+    function renderHeader() {
+      document.getElementById("tournamentTitle").textContent = EVENT_DATA.TournamentName;
+      document.getElementById("tournamentMeta").textContent =
+        `Event: ${EVENT_DATA.EventID} • Fase: ${EVENT_DATA.FaseTurnamen} • Aturan Jadwal: Maksimal 1x Match / Hari per Player`;
+      document.getElementById("statusBadge").textContent = `STATUS: ${EVENT_DATA.StatusPendaftaran}`;
+      document.getElementById("saweriaLink").href = EVENT_DATA.SaweriaUrl;
+    }
+
+    function renderStandings() {
+      const grpFilter = document.getElementById("filterGroupStandings").value;
+      const q = document.getElementById("searchPlayer").value.trim().toLowerCase();
+      const tbody = document.getElementById("standingsBody");
+
+      const filtered = standingsState.filter(r => {
+        const okGrp = grpFilter === "ALL" || r.Grup === grpFilter;
+        const okQ =
+          !q ||
+          String(r.PlayerID).toLowerCase().includes(q) ||
+          String(r.NamaPlayer).toLowerCase().includes(q) ||
+          String(r.NamaKlub).toLowerCase().includes(q);
+        return okGrp && okQ;
+      });
+
+      tbody.innerHTML = filtered.map(r => {
+        const isQual = r.Pos <= EVENT_DATA.AdvancePerGroup;
+        return `
+          <tr>
+            <td class="num"><strong>${r.Grup}</strong></td>
+            <td class="num ${isQual ? "pos-qual" : ""}">${r.Pos}</td>
+            <td><span class="pill">${r.PlayerID}</span></td>
+            <td><strong>${r.NamaPlayer}</strong></td>
+            <td>${r.NamaKlub}</td>
+            <td>${r.Playstyle}</td>
+            <td class="num">${r.MP}</td>
+            <td class="num">${r.W}</td>
+            <td class="num">${r.D}</td>
+            <td class="num">${r.L}</td>
+            <td class="num">${r.GF}</td>
+            <td class="num">${r.GA}</td>
+            <td class="num">${r.GD}</td>
+            <td class="num"><strong>${r.Pts}</strong></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderMatches() {
+      const dayFilter = document.getElementById("filterDay").value;
+      const grpFilter = document.getElementById("filterGroupMatch").value;
+      const container = document.getElementById("matchesList");
+
+      const audit = validateDailyPlayerLimit(matchesState);
+      const badge = document.getElementById("matchAuditBadge");
+      const schedText = document.getElementById("scheduleAuditText");
+
+      if (audit.valid) {
+        badge.textContent = "Audit Harian: 0 Pelanggaran (Max 1x/Hari)";
+        badge.className = "pill ok";
+        schedText.textContent = "Valid: Setiap player max 1x main / hari";
+        schedText.className = "pill ok";
+      } else {
+        badge.textContent = `Audit Harian: ${audit.violations.length} Pelanggaran`;
+        badge.className = "pill warn";
+        schedText.textContent = `Peringatan: ${audit.violations.join(", ")}`;
+        schedText.className = "pill warn";
       }
 
-      grid.innerHTML = tournamentState.players.map((p, idx) => `
-        <div class="ef-card-3d rounded-xl p-4 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between text-xs mb-2">
-              <span class="font-display font-bold text-yellow-300">#${String(idx + 1).padStart(2, "0")} (${escapeHtml(p.playerId || "")})</span>
-              <span class="px-2 py-0.5 rounded bg-white/10 text-cyan-300 font-semibold">
-                ${p.grup ? "GRUP " + p.grup : "WAITING DRAW"}
-              </span>
+      const filtered = matchesState.filter(m => {
+        const okDay = dayFilter === "ALL" || m.Hari === dayFilter;
+        const okGrp = grpFilter === "ALL" || m.Grup === grpFilter;
+        return okDay && okGrp;
+      });
+
+      container.innerHTML = filtered.map(m => {
+        const idx = matchesState.findIndex(item => item.MatchID === m.MatchID);
+        return `
+          <div class="match-card">
+            <div>
+              <div class="match-teams">
+                <span class="pill">${m.Hari}</span>
+                <span class="pill">Grup ${m.Grup}</span>
+                ${m.MatchID} — ${m.Player1} (${m.Klub1}) vs ${m.Player2} (${m.Klub2})
+              </div>
+              <div class="match-sub">Status: ${m.Status} • Leg ${m.Leg}</div>
             </div>
-            <div class="font-display text-lg font-bold text-white truncate">${escapeHtml(p.namaKlub)}</div>
-            <div class="text-xs text-slate-300 truncate">Manager: ${escapeHtml(p.namaPlayer)}</div>
+            <div class="score-inline">
+              <input type="number" min="0" value="${m.Skor1}" placeholder="S1" onchange="updateScore(${idx}, 'Skor1', this.value)" />
+              <span>-</span>
+              <input type="number" min="0" value="${m.Skor2}" placeholder="S2" onchange="updateScore(${idx}, 'Skor2', this.value)" />
+            </div>
           </div>
-          <div class="mt-3 pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-pink-300 font-medium">
-            <span>${escapeHtml(p.playstyle)}</span>
-            <span>LOCKED</span>
+        `;
+      }).join("");
+    }
+
+    window.updateScore = function(idx, field, val) {
+      if (!matchesState[idx]) return;
+      matchesState[idx][field] = val === "" ? "" : Math.max(0, Number(val));
+      const m = matchesState[idx];
+      m.Status = (m.Skor1 !== "" && m.Skor2 !== "") ? "FINISHED" : "SCHEDULED";
+      recalculateStandings();
+    };
+
+    function renderPlayers() {
+      const tbody = document.getElementById("playersBody");
+      tbody.innerHTML = PLAYERS_DATA.map(p => `
+        <tr style="cursor:pointer;" onclick="selectPlayer3D('${p.PlayerID}')">
+          <td><span class="pill">${p.PlayerID}</span></td>
+          <td class="num">${p.Grup}</td>
+          <td><strong>${p.NamaPlayer}</strong></td>
+          <td>${p.NamaKlub}</td>
+          <td>${p.Playstyle}</td>
+        </tr>
+      `).join("");
+    }
+
+    window.selectPlayer3D = function(playerId) {
+      const p = PLAYERS_DATA.find(item => item.PlayerID === playerId);
+      if (!p) return;
+      document.getElementById("avatarViewer").src = p.Avatar3D || "efootball_player_3d.glb";
+      document.getElementById("selectedAvatarInfo").textContent =
+        `${p.PlayerID} • ${p.NamaPlayer} (${p.NamaKlub}) — Grup ${p.Grup} | Playstyle: ${p.Playstyle}`;
+    };
+
+    function renderKnockout() {
+      const el = document.getElementById("knockoutList");
+      if (!knockoutState.length) {
+        el.innerHTML = `<p class="note">Klik "Generate Bracket Dari Klasemen" untuk menyusun bagan 8 besar (QF).</p>`;
+        return;
+      }
+      el.innerHTML = knockoutState.map(k => `
+        <div class="match-card">
+          <div>
+            <div class="match-teams">
+              <span class="pill">${k.Round}</span>
+              ${k.MatchID} — ${k.Player1} [${k.Klub1}] vs ${k.Player2} [${k.Klub2}]
+            </div>
+            <div class="match-sub">Status: ${k.Status}</div>
           </div>
+          <span class="pill ok">READY</span>
         </div>
       `).join("");
     }
 
-    function renderStandings() {
-      const container = document.getElementById("standingsGrid");
-      const cfg = tournamentState.config;
-
-      if (cfg.groupCount === 0) {
-        container.innerHTML = `<div class="col-span-full ef-glass rounded-xl p-6 text-center text-sm text-slate-300">Turnamen ini menggunakan sistem <strong>Langsung Knockout</strong> (tanpa fase grup).</div>`;
-        return;
-      }
-
-      const groups = [];
-      for (let i = 0; i < cfg.groupCount; i++) groups.push(String.fromCharCode(65 + i));
-
-      container.innerHTML = groups.map(g => {
-        const rows = tournamentState.standings
-          .filter(s => s.grup === g)
-          .sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf);
-
-        const bodyHtml = rows.map((r, i) => {
-          const isQualified = i < cfg.advancePerGroup && r.namaPlayer;
-          return `
-            <tr class="${isQualified ? "bg-emerald-500/15" : ""} border-b border-white/5">
-              <td class="py-2 px-2 font-bold ${isQualified ? "text-emerald-300" : "text-slate-400"}">${i + 1}</td>
-              <td class="py-2 px-2">
-                <div class="font-semibold text-white text-xs">${escapeHtml(r.namaKlub || "-")}</div>
-                <div class="text-[11px] text-slate-400">${escapeHtml(r.namaPlayer || "-")}</div>
-              </td>
-              <td class="py-2 px-1.5 text-center text-xs">${r.mp}</td>
-              <td class="py-2 px-1.5 text-center text-xs text-emerald-300">${r.w}</td>
-              <td class="py-2 px-1.5 text-center text-xs text-slate-300">${r.d}</td>
-              <td class="py-2 px-1.5 text-center text-xs text-rose-300">${r.l}</td>
-              <td class="py-2 px-1.5 text-center text-xs">${r.gd}</td>
-              <td class="py-2 px-2 text-center text-xs font-bold text-yellow-300">${r.pts}</td>
-            </tr>
-          `;
-        }).join("");
-
-        return `
-          <div class="ef-glass rounded-xl p-4">
-            <div class="flex items-center justify-between mb-2">
-              <h3 class="font-display text-lg font-bold uppercase text-yellow-300">Grup ${g}</h3>
-              <span class="text-[11px] text-emerald-300">Top ${cfg.advancePerGroup} Lolos</span>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse">
-                <thead>
-                  <tr class="text-[11px] uppercase text-slate-400 border-b border-white/10">
-                    <th class="py-1.5 px-2">#</th>
-                    <th class="py-1.5 px-2">Klub / Player</th>
-                    <th class="py-1.5 px-1.5 text-center">M</th>
-                    <th class="py-1.5 px-1.5 text-center">W</th>
-                    <th class="py-1.5 px-1.5 text-center">D</th>
-                    <th class="py-1.5 px-1.5 text-center">L</th>
-                    <th class="py-1.5 px-1.5 text-center">GD</th>
-                    <th class="py-1.5 px-2 text-center">Pts</th>
-                  </tr>
-                </thead>
-                <tbody>${bodyHtml || '<tr><td colspan="8" class="py-4 text-center text-xs text-slate-400">Menunggu drawing grup</td></tr>'}</tbody>
-              </table>
-            </div>
-          </div>
-        `;
-      }).join("");
+    function renderAll() {
+      renderHeader();
+      renderStandings();
+      renderMatches();
+      renderPlayers();
+      renderKnockout();
     }
 
-    function setMatchFilter(filter) {
-      currentMatchFilter = filter;
-      document.querySelectorAll(".match-filter").forEach(btn => {
-        if (btn.id === "filter-" + filter) {
-          btn.className = "match-filter px-3 py-1.5 rounded-lg text-xs font-bold bg-yellow-300 text-slate-950";
-        } else {
-          btn.className = "match-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20";
-        }
+    // =========================================================================
+    // 6. EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`panel-${btn.dataset.tab}`).classList.add("active");
       });
-      renderGroupMatches();
-    }
+    });
 
-    function renderGroupMatches() {
-      const list = document.getElementById("matchesList");
-      const filtered = tournamentState.groupMatches.filter(m => {
-        if (currentMatchFilter === "ALL") return true;
-        return m.status === currentMatchFilter;
-      });
+    document.getElementById("filterGroupStandings").addEventListener("change", renderStandings);
+    document.getElementById("searchPlayer").addEventListener("input", renderStandings);
+    document.getElementById("btnRecalcStandings").addEventListener("click", recalculateStandings);
 
-      if (!filtered.length) {
-        list.innerHTML = `<div class="col-span-full ef-glass rounded-xl p-6 text-center text-sm text-slate-400">Belum ada jadwal pertandingan grup.</div>`;
-      } else {
-        list.innerHTML = filtered.map((m, idx) => {
-          const isDone = m.status === "FINISHED";
-          const s1 = m.skor1 !== null ? m.skor1 : "-";
-          const s2 = m.skor2 !== null ? m.skor2 : "-";
-          const isAdminDecided = adminDecisionMatchIds.includes(`${tournamentState.config.eventId}:${m.matchId}`);
-          const dateKey = extractMatchDateKey(m);
+    document.getElementById("filterDay").addEventListener("change", renderMatches);
+    document.getElementById("filterGroupMatch").addEventListener("change", renderMatches);
+    document.getElementById("btnAutoSchedule").addEventListener("click", () => {
+      matchesState = generateBalancedDailySchedule(matchesState);
+      renderMatches();
+    });
 
-          window.__matchCache = window.__matchCache || {};
-          const cacheKey = `m_${idx}_${m.matchId}`;
-          window.__matchCache[cacheKey] = m;
+    document.getElementById("btnGenerateKO").addEventListener("click", generateKnockoutBracket);
 
-          return `
-            <div class="ef-glass rounded-xl p-4 flex flex-col gap-3">
-              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                <span class="font-bold text-cyan-300">${escapeHtml(m.matchId)} &bull; GRUP ${escapeHtml(m.grup)} (LEG ${m.leg})</span>
-                <div class="flex items-center gap-1.5">
-                  ${!isDone ? `<span class="px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/40 font-bold">ALERT 1x24 JAM</span>` : ""}
-                  ${isAdminDecided ? `<span class="px-2 py-0.5 rounded bg-purple-500/25 text-purple-200 border border-purple-400/40 font-bold">KEPUTUSAN ADMIN</span>` : ""}
-                  <span class="px-2 py-0.5 rounded font-bold ${isDone ? "bg-emerald-500/20 text-emerald-300" : "bg-sky-500/20 text-sky-300"}">
-                    ${isDone ? "SELESAI" : "AKAN MAIN"}
-                  </span>
-                </div>
-              </div>
-
-              <div class="grid grid-cols-7 items-center gap-2 text-sm">
-                <div class="col-span-3 text-right">
-                  <div class="font-bold text-white truncate">${escapeHtml(m.klub1)}</div>
-                  <div class="text-[11px] text-slate-400 truncate">${escapeHtml(m.player1)}</div>
-                </div>
-                <div class="col-span-1 text-center font-display font-bold text-lg px-2 py-1 rounded bg-slate-950 border border-white/15 text-yellow-300">
-                  ${s1} : ${s2}
-                </div>
-                <div class="col-span-3 text-left">
-                  <div class="font-bold text-white truncate">${escapeHtml(m.klub2)}</div>
-                  <div class="text-[11px] text-slate-400 truncate">${escapeHtml(m.player2)}</div>
-                </div>
-              </div>
-
-              <div class="text-[11px] text-slate-400 flex items-center justify-between border-t border-white/10 pt-2">
-                <span>Tanggal: <strong class="text-slate-200">${escapeHtml(formatDisplayDate(dateKey))}</strong></span>
-                <span class="text-amber-300/90">No-Show &gt; 24j = Skor Admin</span>
-              </div>
-
-              <!-- Komunikasi Antar Lawan & Reminder WA -->
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px]">
-                <button type="button" onclick="chatWithOpponentWa(window.__matchCache['${cacheKey}'], 'P1')"
-                  class="py-1.5 px-2 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/30 font-semibold truncate">
-                  Chat P2 (${escapeHtml(m.player2)})
-                </button>
-                <button type="button" onclick="chatWithOpponentWa(window.__matchCache['${cacheKey}'], 'P2')"
-                  class="py-1.5 px-2 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/30 font-semibold truncate">
-                  Chat P1 (${escapeHtml(m.player1)})
-                </button>
-                <button type="button" onclick="sendMatchReminderWa(window.__matchCache['${cacheKey}'], 'P1')"
-                  class="py-1.5 px-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/30 font-semibold truncate">
-                  WA P1 (24h)
-                </button>
-                <button type="button" onclick="sendMatchReminderWa(window.__matchCache['${cacheKey}'], 'P2')"
-                  class="py-1.5 px-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/30 font-semibold truncate">
-                  WA P2 (24h)
-                </button>
-              </div>
-            </div>
-          `;
-        }).join("");
-      }
-
-      renderResultsByDate();
-    }
-
-    function renderResultsByDate() {
-      const container = document.getElementById("resultsByDateContainer");
-      const dateSelect = document.getElementById("resultDateFilter");
-      if (!container || !dateSelect) return;
-
-      const finishedMatches = (tournamentState.groupMatches || []).filter(m => m.status === "FINISHED");
-      const grouped = {};
-
-      finishedMatches.forEach(m => {
-        const key = extractMatchDateKey(m);
-        if (!grouped[key]) grouped[key] = [];
-        grouped[key].push(m);
-      });
-
-      const sortedDates = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
-      const prevSelected = dateSelect.value || "ALL";
-
-      dateSelect.innerHTML = `<option value="ALL">Semua Tanggal (${finishedMatches.length} Hasil)</option>` +
-        sortedDates.map(d => `<option value="${d}">${escapeHtml(formatDisplayDate(d))} (${grouped[d].length})</option>`).join("");
-
-      if (sortedDates.includes(prevSelected) || prevSelected === "ALL") {
-        dateSelect.value = prevSelected;
-      }
-
-      const activeFilterDate = dateSelect.value;
-      const datesToShow = activeFilterDate === "ALL" ? sortedDates : sortedDates.filter(d => d === activeFilterDate);
-
-      if (!datesToShow.length) {
-        container.innerHTML = `<div class="ef-glass rounded-xl p-5 text-center text-xs text-slate-400">Belum ada pertandingan yang berstatus SELESAI (FINISHED).</div>`;
-        return;
-      }
-
-      container.innerHTML = datesToShow.map(dateKey => {
-        const items = grouped[dateKey];
-        const rowsHtml = items.map(m => {
-          const isAdminDecided = adminDecisionMatchIds.includes(`${tournamentState.config.eventId}:${m.matchId}`);
-          return `
-            <div class="p-3 rounded-xl bg-slate-950/75 border border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div class="font-semibold text-cyan-300">${escapeHtml(m.matchId)} • Grup ${escapeHtml(m.grup)}</div>
-              <div class="font-bold text-white">
-                ${escapeHtml(m.klub1)} <span class="text-yellow-300 mx-1">${m.skor1 ?? 0} : ${m.skor2 ?? 0}</span> ${escapeHtml(m.klub2)}
-              </div>
-              <div>
-                ${isAdminDecided
-                  ? `<span class="px-2 py-0.5 rounded bg-purple-500/25 text-purple-200 text-[10px] font-bold">KEPUTUSAN ADMIN</span>`
-                  : `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">FINAL</span>`
-                }
-              </div>
-            </div>
-          `;
-        }).join("");
-
-        return `
-          <div class="ef-glass rounded-xl p-4 space-y-2.5">
-            <div class="flex items-center justify-between border-b border-white/10 pb-2">
-              <h4 class="font-display text-base font-bold uppercase text-yellow-300">${escapeHtml(formatDisplayDate(dateKey))}</h4>
-              <span class="text-[11px] text-slate-400">${items.length} Pertandingan</span>
-            </div>
-            <div class="space-y-2">${rowsHtml}</div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function renderKnockout() {
-      const grid = document.getElementById("knockoutGrid");
-      const rounds = ["R32", "R16", "QF", "SF", "FINAL"];
-      const roundLabels = {
-        R32: "32 Besar",
-        R16: "16 Besar",
-        QF: "Perempat Final",
-        SF: "Semifinal",
-        FINAL: "Grand Final"
-      };
-
-      const activeRounds = rounds.filter(r => tournamentState.knockoutMatches.some(m => m.round === r));
-      const showRounds = activeRounds.length ? activeRounds : ["R16", "QF", "SF", "FINAL"];
-
-      grid.innerHTML = showRounds.map(r => {
-        const matches = tournamentState.knockoutMatches.filter(m => m.round === r);
-        const cards = matches.map(m => {
-          const s1 = m.skor1 !== null ? m.skor1 : "-";
-          const s2 = m.skor2 !== null ? m.skor2 : "-";
-          return `
-            <div class="p-3 rounded-xl bg-slate-950/75 border border-white/10 space-y-1.5 text-xs">
-              <div class="flex justify-between text-[10px] text-slate-400">
-                <span>${escapeHtml(m.matchId)}</span>
-                <span class="${m.status === "FINISHED" ? "text-emerald-300 font-bold" : "text-amber-300"}">${m.status}</span>
-              </div>
-              <div class="flex justify-between items-center font-semibold">
-                <span class="truncate pr-2">${escapeHtml(m.klub1 || m.player1 || "TBD")}</span>
-                <span class="text-yellow-300 font-bold">${s1}</span>
-              </div>
-              <div class="flex justify-between items-center font-semibold">
-                <span class="truncate pr-2">${escapeHtml(m.klub2 || m.player2 || "TBD")}</span>
-                <span class="text-yellow-300 font-bold">${s2}</span>
-              </div>
-            </div>
-          `;
-        }).join("");
-
-        return `
-          <div class="ef-glass rounded-xl p-4 space-y-3">
-            <h3 class="font-display text-base font-bold uppercase text-pink-300 border-b border-white/10 pb-1.5">
-              ${roundLabels[r] || r}
-            </h3>
-            <div class="space-y-2.5">${cards || '<p class="text-xs text-slate-500">Menunggu drawing</p>'}</div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function openRequestTournamentModal() {
-      document.getElementById("requestEventModal").classList.remove("hidden");
-    }
-
-    function closeRequestTournamentModal() {
-      document.getElementById("requestEventModal").classList.add("hidden");
-    }
-
-    function openAdminModal() {
-      document.getElementById("adminModal").classList.remove("hidden");
-      const banner = document.getElementById("adminStatusBanner");
-      if (banner) banner.classList.add("hidden");
-      applyAdminSession();
-    }
-
-    function closeAdminModal() {
-      document.getElementById("adminModal").classList.add("hidden");
-    }
-
-    function applyAdminSession(showFeedback = false) {
-      const pin = document.getElementById("adminPinInput").value.trim();
-      const createBox = document.getElementById("masterCreateEventBox");
-      const roleInd = document.getElementById("pinRoleIndicator");
-
-      if (pin === "123456") {
-        createBox.classList.remove("hidden");
-        roleInd.innerHTML = 'Mode terdeteksi: <strong class="text-yellow-300">Admin Utama (Master)</strong> — bisa mengelola semua event &amp; membuat event baru.';
-        if (showFeedback) showToast("Mode Admin Utama (Master) aktif!");
-      } else if (pin.length > 0) {
-        createBox.classList.add("hidden");
-        roleInd.innerHTML = 'Mode terdeteksi: <strong class="text-cyan-300">Panitia Event Aktif</strong> — PIN siap digunakan untuk mengelola event yang sedang dipilih.';
-        if (showFeedback) showToast("PIN Panitia terisi. Silakan klik tombol aksi di bawah.");
-      } else {
-        createBox.classList.add("hidden");
-        roleInd.innerHTML = 'Mode saat ini: <strong class="text-amber-300">Belum isi PIN</strong> — masukkan PIN Admin Utama atau PIN Panitia Event Aktif.';
-        if (showFeedback) showToast("Masukkan PIN terlebih dahulu.", true);
-      }
-    }
-
-    function populateAdminPanel() {
-      const cfg = tournamentState.config;
-      document.getElementById("adminActiveEventInfo").textContent = `Event Aktif: ${cfg.tournamentName} (${cfg.eventId})`;
-      document.getElementById("cfgMaxPlayer").value = cfg.maxPlayer;
-      document.getElementById("cfgGroupCount").value = cfg.groupCount;
-      document.getElementById("cfgAdvancePerGroup").value = cfg.advancePerGroup;
-      document.getElementById("cfgLegs").value = cfg.legs;
-      document.getElementById("cfgPtsWin").value = cfg.ptsWin;
-      document.getElementById("cfgPtsDraw").value = cfg.ptsDraw;
-      document.getElementById("cfgPtsLoss").value = cfg.ptsLoss;
-      document.getElementById("cfgLiveLocked").value = String(cfg.liveLocked);
-
-      const grpSel = document.getElementById("adminGroupMatchSelect");
-      grpSel.innerHTML = tournamentState.groupMatches.length
-        ? tournamentState.groupMatches.map(m =>
-            `<option value="${m.rowIndex}" data-match-id="${escapeHtml(m.matchId)}">${m.matchId} (${m.klub1} vs ${m.klub2}) [${m.status}]</option>`
-          ).join("")
-        : `<option value="">-- Belum ada jadwal grup --</option>`;
-
-      const koSel = document.getElementById("adminKoMatchSelect");
-      koSel.innerHTML = tournamentState.knockoutMatches.length
-        ? tournamentState.knockoutMatches.map(m =>
-            `<option value="${m.rowIndex}">${m.matchId} (${m.klub1 || "TBD"} vs ${m.klub2 || "TBD"})</option>`
-          ).join("")
-        : `<option value="">-- Belum ada jadwal knockout --</option>`;
-
-      applyAdminSession(false);
-    }
-
-    async function saveEventSettings(btnEl) {
-      const payload = {
-        maxPlayer: Number(document.getElementById("cfgMaxPlayer").value),
-        groupCount: Number(document.getElementById("cfgGroupCount").value),
-        advancePerGroup: Number(document.getElementById("cfgAdvancePerGroup").value),
-        legs: Number(document.getElementById("cfgLegs").value),
-        ptsWin: Number(document.getElementById("cfgPtsWin").value),
-        ptsDraw: Number(document.getElementById("cfgPtsDraw").value),
-        ptsLoss: Number(document.getElementById("cfgPtsLoss").value),
-        liveLocked: document.getElementById("cfgLiveLocked").value === "true"
-      };
-      const vipCode = document.getElementById("cfgVipCode").value.trim();
-      const ytId = document.getElementById("cfgYoutubeId").value.trim();
-      if (vipCode) payload.vipAccessCode = vipCode;
-      if (ytId) payload.liveYoutubeId = ytId;
-
-      await adminAction("update_event_settings", payload, btnEl);
-    }
-
-    async function createNewTournamentEvent(btnEl) {
-      const payload = {
-        tournamentName: document.getElementById("newEvtName").value.trim(),
-        organizer: document.getElementById("newEvtOrganizer").value.trim(),
-        maxPlayer: Number(document.getElementById("newEvtMaxPlayer").value),
-        groupCount: Number(document.getElementById("newEvtGroupCount").value),
-        advancePerGroup: Number(document.getElementById("newEvtAdvance").value),
-        eventPin: document.getElementById("newEvtPin").value.trim()
-      };
-      await adminAction("create_event", payload, btnEl);
-    }
-
-    async function adminAction(action, extra = {}, btnEl = null) {
-      const pin = document.getElementById("adminPinInput").value.trim();
-      if (!pin) {
-        showToast("Masukkan PIN Admin / Panitia terlebih dahulu!", true);
-        document.getElementById("adminPinInput").focus();
-        return;
-      }
-
-      const originalText = btnEl ? btnEl.textContent : "";
-      if (btnEl) {
-        btnEl.disabled = true;
-        btnEl.textContent = "MEMPROSES...";
-      }
-
-      try {
-        const res = await postAction(action, { pin, ...extra });
-        showToast(res.message || "Aksi berhasil!");
-      } catch (err) {
-        showToast(err.message, true);
-      } finally {
-        if (btnEl) {
-          btnEl.disabled = false;
-          btnEl.textContent = originalText;
-        }
-      }
-    }
-
-    async function submitGroupScore(btnEl) {
-      const selEl = document.getElementById("adminGroupMatchSelect");
-      const rowIndex = Number(selEl.value);
-      const selectedOpt = selEl.options[selEl.selectedIndex];
-      const matchId = selectedOpt ? selectedOpt.dataset.matchId : "";
-      const isDecision = document.getElementById("adminGroupDecisionFlag").checked;
-
-      const raw1 = document.getElementById("adminGroupScore1").value.trim();
-      const raw2 = document.getElementById("adminGroupScore2").value.trim();
-      if (!rowIndex) {
-        showToast("Pilih pertandingan grup terlebih dahulu.", true);
-        return;
-      }
-      if (raw1 === "" || raw2 === "") {
-        showToast("Isi kedua angka skor grup terlebih dahulu.", true);
-        return;
-      }
-
-      const key = `${tournamentState.config.eventId}:${matchId}`;
-      if (isDecision && matchId && !adminDecisionMatchIds.includes(key)) {
-        adminDecisionMatchIds.push(key);
-        localStorage.setItem("ef_admin_decision_matches", JSON.stringify(adminDecisionMatchIds));
-      }
-
-      await adminAction("update_group_score", { rowIndex, skor1: Number(raw1), skor2: Number(raw2) }, btnEl);
-      document.getElementById("adminGroupDecisionFlag").checked = false;
-    }
-
-    async function submitKnockoutScore(btnEl) {
-      const rowIndex = Number(document.getElementById("adminKoMatchSelect").value);
-      const raw1 = document.getElementById("adminKoScore1").value.trim();
-      const raw2 = document.getElementById("adminKoScore2").value.trim();
-      if (!rowIndex) {
-        showToast("Pilih pertandingan knockout terlebih dahulu.", true);
-        return;
-      }
-      if (raw1 === "" || raw2 === "") {
-        showToast("Isi kedua angka skor knockout terlebih dahulu.", true);
-        return;
-      }
-      await adminAction("update_knockout_score", { rowIndex, skor1: Number(raw1), skor2: Number(raw2) }, btnEl);
-    }
-
-    function updatePreviewModel() {
-      const mv = document.getElementById("playerModel");
-      mv.src = "./" + document.getElementById("inpAvatar3d").value;
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    startTeaser(TEASER_DURATION_MS);
-    refreshData();
+    // Jalankan matching awal saat halaman dimuat
+    standingsState = matchPlayersToStandings(PLAYERS_DATA, standingsState);
+    renderAll();
   </script>
 </body>
 </html>
