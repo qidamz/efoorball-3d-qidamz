@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>eFootball Championship Cup 3D</title>
+  <title>eFootball Championship Hub 3D</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
   <style>
@@ -32,13 +32,12 @@
       font-family: 'Rajdhani', sans-serif;
     }
 
-    /* ==================== INTRO TEASER LEGEND (15s) ==================== */
     #teaserOverlay {
       position: fixed;
       inset: 0;
       z-index: 60;
       background:
-        linear-gradient(160deg, rgba(4, 7, 17, 0.78), rgba(9, 19, 43, 0.72), rgba(5, 8, 20, 0.85)),
+        linear-gradient(160deg, rgba(4, 7, 17, 0.80), rgba(9, 19, 43, 0.74), rgba(5, 8, 20, 0.88)),
         url("./stadium_bg.png") center/cover no-repeat;
       overflow: hidden;
       transition: opacity 0.45s ease, transform 0.45s ease;
@@ -48,17 +47,6 @@
       opacity: 0;
       transform: scale(1.04);
       pointer-events: none;
-    }
-
-    .teaser-grid-bg {
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(253, 224, 71, 0.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(34, 211, 238, 0.06) 1px, transparent 1px);
-      background-size: 44px 44px;
-      transform: perspective(600px) rotateX(48deg) translateY(-12%);
-      opacity: 0.65;
     }
 
     .legend-showcase-card {
@@ -102,35 +90,23 @@
       border-radius: 1.25rem;
     }
 
-    @media (orientation: landscape) and (max-height: 600px) {
+    @media (orientation: landscape) {
       .teaser-stage {
         flex-direction: row;
-        gap: 2.25rem;
+        gap: 2.5rem;
         text-align: left;
       }
       .legend-card-box {
-        width: 195px;
-        padding: 0.6rem;
+        width: 210px;
+        padding: 0.65rem;
       }
       .teaser-copy {
-        max-width: 440px;
-      }
-    }
-
-    @media (orientation: landscape) and (min-height: 601px) {
-      .teaser-stage {
-        flex-direction: row;
-        gap: 3rem;
-        text-align: left;
-      }
-      .legend-card-box {
-        width: 280px;
-        padding: 0.85rem;
+        max-width: 460px;
       }
     }
 
     .ef-glass {
-      background: rgba(15, 27, 56, 0.72);
+      background: rgba(15, 27, 56, 0.74);
       backdrop-filter: blur(14px);
       border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
@@ -149,19 +125,10 @@
       border: 1px solid rgba(253, 224, 71, 0.35);
     }
 
-    .ef-card-3d:hover {
-      box-shadow: 0 18px 36px rgba(236, 72, 153, 0.25), 0 0 20px rgba(253, 224, 71, 0.2);
-    }
-
     .ef-btn-yellow {
       background: linear-gradient(90deg, #facc15 0%, #fde047 100%);
       color: #060b19;
       font-weight: 700;
-    }
-
-    .ef-btn-yellow:hover:not(:disabled) {
-      filter: brightness(1.08);
-      transform: translateY(-1px);
     }
 
     .ef-btn-magenta {
@@ -170,28 +137,23 @@
       font-weight: 700;
     }
 
-    .ef-btn-magenta:hover:not(:disabled) {
-      filter: brightness(1.08);
-    }
-
     model-viewer {
       width: 100%;
-      height: 320px;
+      height: 310px;
       --poster-color: transparent;
     }
 
     @media (min-width: 768px) {
       model-viewer {
-        height: 380px;
+        height: 370px;
       }
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- ==================== INTRO TEASER HIGHLIGHT LEGEND (15s + VIDEO SLOT) ==================== -->
+  <!-- ==================== INTRO TEASER HIGHLIGHT LEGEND (15s) ==================== -->
   <div id="teaserOverlay" aria-modal="true" role="dialog">
-    <div class="teaser-grid-bg"></div>
     <div class="teaser-layout relative z-10">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2">
@@ -206,10 +168,6 @@
             class="px-3 py-1 rounded-lg text-xs font-semibold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/40">
             Mode: Kartu
           </button>
-          <button onclick="toggleTeaserAudio()" id="btnTeaserSound"
-            class="px-3 py-1 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/15">
-            Sound: OFF
-          </button>
           <button onclick="skipTeaser()"
             class="px-3.5 py-1 rounded-lg text-xs font-bold bg-pink-500/25 hover:bg-pink-500/40 text-pink-200 border border-pink-400/50">
             SKIP &gt;&gt;
@@ -218,22 +176,16 @@
       </div>
 
       <div class="teaser-stage">
-        <!-- Kartu Foto Legend -->
         <div id="legendCardShowcase" class="legend-card-box legend-showcase-card relative">
           <img id="legendCardImg" src="./card_ronaldinho.png" alt="Legend Card"
-            class="w-full h-48 sm:h-64 object-cover rounded-xl mb-2 border border-white/10"
-            onerror="this.style.display='none'; document.getElementById('legendFallbackBox').classList.remove('hidden');" />
-          <div id="legendFallbackBox" class="hidden h-48 sm:h-64 rounded-xl bg-slate-950/80 flex flex-col items-center justify-center mb-2">
-            <div id="legendOverall" class="font-display text-4xl font-bold text-yellow-300">99</div>
-            <div id="legendPos" class="font-display text-xs uppercase text-cyan-300">CF &bull; GOAL POACHER</div>
-          </div>
+            class="w-full h-48 sm:h-60 object-cover rounded-xl mb-2 border border-white/10"
+            onerror="this.style.display='none';" />
           <div class="flex items-center justify-between px-1">
             <span id="legendRarityBadge" class="text-[10px] font-bold uppercase tracking-wider text-yellow-300">BIG TIME LEGEND</span>
             <span id="legendName" class="font-display text-sm font-bold uppercase text-white truncate">R. RONALDINHO</span>
           </div>
         </div>
 
-        <!-- Slot Video MP4 Teaser (Opsional: ./teaser_legend.mp4) -->
         <div id="teaserVideoBox" class="hidden w-full max-w-xl rounded-2xl overflow-hidden border-2 border-yellow-300/60 shadow-2xl bg-slate-950">
           <video id="teaserVideoPlayer" class="w-full max-h-[52vh] object-cover" muted playsinline loop>
             <source src="./teaser_legend.mp4" type="video/mp4" />
@@ -248,7 +200,7 @@
             THE ART OF <span class="text-yellow-300">LEGENDARY</span> PLAY
           </h2>
           <p id="teaserSubtext" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            Rasakan atmosfer turnamen eFootball 32 pemain terbaik. Rebut 2 tiket teratas tiap grup dan buktikan siapa raja lapangan di babak gugur!
+            Pilih turnamen aktif, kunci slot klub unikmu, atau tonton live match secara real-time!
           </p>
           <div class="pt-1 flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
             <button onclick="skipTeaser()" class="px-5 py-2.5 rounded-xl ef-btn-yellow font-display text-sm uppercase tracking-wider">
@@ -263,7 +215,7 @@
           <div id="teaserProgressBar" class="h-full bg-gradient-to-r from-cyan-400 via-yellow-300 to-pink-500 transition-all duration-100" style="width: 0%"></div>
         </div>
         <div class="flex justify-between text-[10px] text-slate-400 uppercase tracking-wider">
-          <span>32 Players &bull; 8 Groups &bull; Knockout</span>
+          <span>Multi-Tournament Hub &bull; VIP Live Stream</span>
           <span>Auto-Enter in 15s</span>
         </div>
       </div>
@@ -280,27 +232,35 @@
           </div>
         </div>
         <div>
-          <h1 id="tournamentTitle" class="font-display text-xl md:text-2xl font-bold tracking-wider uppercase text-white">
-            eFootball Championship Cup 2026
-          </h1>
-          <div class="flex items-center gap-2 text-xs text-slate-300">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="eventSwitcher" onchange="switchEvent(this.value)"
+              class="bg-slate-950/90 border border-yellow-300/50 text-yellow-300 font-display font-bold text-base md:text-lg px-2.5 py-1 rounded-lg focus:outline-none">
+              <option value="EVT-MAIN-2026">eFootball Championship Cup 2026</option>
+            </select>
+            <button onclick="openRequestTournamentModal()"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 hover:bg-emerald-500/30">
+              + Buat Turnamen Baru
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-300 mt-1">
             <span id="phaseBadge" class="px-2 py-0.5 rounded bg-pink-500/20 text-pink-300 border border-pink-500/40 font-semibold">
-              LOADING...
+              PHASE: REGISTRATION
             </span>
             <span id="slotCounter" class="text-yellow-300 font-semibold">0 / 32 Player</span>
+            <span id="rulesSummaryBadge" class="text-cyan-300">8 Grup &bull; Top 2 &bull; 1 Leg</span>
           </div>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
-        <button onclick="replayTeaser()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-yellow-300/15 text-yellow-200 hover:bg-yellow-300/25 border border-yellow-300/35 transition">
-          Putar Teaser
+        <button onclick="replayTeaser()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-yellow-300/15 text-yellow-200 hover:bg-yellow-300/25 border border-yellow-300/35">
+          Teaser
         </button>
-        <button onclick="refreshData()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/15 transition">
-          Sync Data
+        <button onclick="refreshData()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/15">
+          Sync
         </button>
-        <button onclick="openAdminModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold ef-btn-magenta rounded-lg transition">
-          Admin Panel
+        <button onclick="openAdminModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold ef-btn-magenta rounded-lg">
+          Admin / Panitia
         </button>
       </div>
     </div>
@@ -308,6 +268,9 @@
     <nav class="max-w-7xl mx-auto px-4 pb-2 flex gap-2 overflow-x-auto text-sm font-display uppercase tracking-wide">
       <button data-tab="lobby" onclick="switchTab('lobby')" class="tab-btn px-4 py-1.5 rounded-lg bg-yellow-300 text-slate-950 font-bold whitespace-nowrap">
         Lobby &amp; Daftar
+      </button>
+      <button data-tab="live" onclick="switchTab('live')" class="tab-btn px-4 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-pink-300 font-bold whitespace-nowrap border border-pink-500/30">
+        Live Match VIP
       </button>
       <button data-tab="standings" onclick="switchTab('standings')" class="tab-btn px-4 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-200 whitespace-nowrap">
         Klasemen Grup
@@ -326,13 +289,13 @@
   </div>
 
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-8">
+    <!-- TAB 1: LOBBY & DAFTAR -->
     <section id="tab-lobby" class="tab-content space-y-8">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-        <!-- 3D Character Stage dengan Latar Stadion -->
         <div id="stage3d" class="lg:col-span-6 stadium-stage-bg ef-glass rounded-2xl p-5 relative overflow-hidden">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs uppercase tracking-widest text-cyan-300 font-semibold">3D Stadium Showcase</span>
-            <span class="text-xs text-slate-300">Geser / Miringkan untuk Orbit</span>
+            <span id="organizerLabel" class="text-xs text-slate-300">By Official Admin</span>
           </div>
 
           <div id="parallaxLayer" class="transition-transform duration-150 ease-out">
@@ -350,7 +313,7 @@
           </div>
 
           <div class="mt-3 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-200">
-            <div>Format: <strong class="text-yellow-300">32 Player &bull; 8 Grup &bull; Top 2 Lolos</strong></div>
+            <div id="formatFooterText">Format: <strong class="text-yellow-300">32 Player &bull; 8 Grup</strong></div>
             <div id="regStatusBadge" class="px-2.5 py-0.5 rounded-full font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
               PENDAFTARAN OPEN
             </div>
@@ -362,13 +325,8 @@
             Registrasi Peserta Turnamen
           </h2>
           <p class="text-xs text-slate-300 mb-4">
-            Maksimal 32 pemain. Satu user/nomor WA hanya bisa mendaftar <strong>1 klub unik</strong> yang belum dipakai peserta lain.
+            Satu nomor WA hanya bisa mendaftar <strong>1 klub unik</strong> pada event yang sedang dipilih.
           </p>
-
-          <div id="myRegistrationBox" class="hidden mb-4 p-3.5 rounded-xl bg-cyan-500/15 border border-cyan-400/40 text-xs">
-            <div class="font-bold text-cyan-300 uppercase mb-1">Kartu Terdaftar di Perangkat Ini</div>
-            <div id="myRegistrationDetail" class="text-slate-100"></div>
-          </div>
 
           <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-4">
             <div>
@@ -423,23 +381,66 @@
       <div>
         <div class="flex items-center justify-between mb-4">
           <h3 class="font-display text-xl font-bold uppercase tracking-wide text-white">
-            Daftar Peserta Terdaftar (<span id="gridCountText">0</span>/32)
+            Peserta Terdaftar (<span id="gridCountText">0</span>/<span id="gridMaxText">32</span>)
           </h3>
         </div>
         <div id="playersGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
       </div>
     </section>
 
-    <section id="tab-standings" class="tab-content hidden space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="font-display text-2xl font-bold uppercase text-yellow-300">Klasemen Fase Grup (A - H)</h2>
-          <p class="text-xs text-slate-300">Peringkat 1 &amp; 2 (hijau) dari tiap grup berhak melaju ke babak 16 Besar melalui drawing.</p>
+    <!-- TAB 2: LIVE MATCH & SAWERIA VIP GATE -->
+    <section id="tab-live" class="tab-content hidden space-y-6">
+      <div class="ef-glass rounded-2xl p-6 max-w-4xl mx-auto space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+          <div>
+            <span class="px-2.5 py-0.5 rounded bg-pink-500/20 text-pink-300 border border-pink-400/40 text-xs font-bold uppercase">
+              LIVE ARENA STREAM
+            </span>
+            <h2 id="liveStreamTitle" class="font-display text-2xl font-bold uppercase text-white mt-1">
+              Live Match Arena
+            </h2>
+          </div>
+          <a id="saweriaDonateBtn" href="https://saweria.co/qidamz" target="_blank" rel="noopener noreferrer"
+            class="px-4 py-2.5 rounded-xl ef-btn-yellow font-display text-sm uppercase tracking-wider shadow-lg">
+            Donate via Saweria
+          </a>
         </div>
+
+        <div id="liveGateBox" class="p-6 rounded-2xl bg-slate-950/80 border border-pink-500/40 text-center space-y-4">
+          <div class="font-display text-xl font-bold uppercase text-yellow-300">
+            Akses Nonton Live VIP
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto leading-relaxed">
+            Untuk menyaksikan siaran langsung pertandingan dari HP panitia, silakan lakukan dukungan donasi melalui <strong>Saweria</strong> terlebih dahulu, lalu masukkan <strong>Kode Akses VIP</strong> hari ini di bawah.
+          </p>
+
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5 max-w-md mx-auto">
+            <input id="vipCodeInput" type="text" placeholder="Masukkan Kode VIP (Contoh: VIPCUP26)"
+              class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-white/20 focus:border-yellow-300 focus:outline-none text-sm uppercase text-center font-bold tracking-widest" />
+            <button onclick="unlockLiveStream()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl ef-btn-magenta font-display text-sm uppercase tracking-wider whitespace-nowrap">
+              Buka Live
+            </button>
+          </div>
+        </div>
+
+        <div id="livePlayerContainer" class="hidden space-y-3">
+          <div id="youtubeEmbedWrapper" class="aspect-video w-full rounded-2xl overflow-hidden border border-yellow-300/40 bg-black flex items-center justify-center">
+            <p class="text-sm text-slate-400">Menunggu panitia memulai siaran YouTube Live...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: KLASEMEN GRUP -->
+    <section id="tab-standings" class="tab-content hidden space-y-6">
+      <div>
+        <h2 class="font-display text-2xl font-bold uppercase text-yellow-300">Klasemen Fase Grup</h2>
+        <p id="standingsSubtitle" class="text-xs text-slate-300">Peringkat teratas tiap grup berhak melaju ke babak gugur.</p>
       </div>
       <div id="standingsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
     </section>
 
+    <!-- TAB 4: JADWAL & HASIL -->
     <section id="tab-matches" class="tab-content hidden space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -463,46 +464,138 @@
       <div id="matchesList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
+    <!-- TAB 5: BAGAN GUGUR -->
     <section id="tab-knockout" class="tab-content hidden space-y-6">
       <div>
         <h2 class="font-display text-2xl font-bold uppercase text-yellow-300">Bagan Gugur (Knockout Stage)</h2>
-        <p class="text-xs text-slate-300">16 Besar -&gt; Perempat Final -&gt; Semifinal -&gt; Final.</p>
+        <p class="text-xs text-slate-300">Babak gugur otomatis menyesuaikan jumlah peserta lolos dari fase grup atau drawing langsung.</p>
       </div>
       <div id="knockoutGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
     </section>
   </main>
 
-  <!-- ADMIN MODAL -->
-  <div id="adminModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="ef-glass rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5">
+  <!-- MODAL REQUEST BUAT TURNAMEN BARU -->
+  <div id="requestEventModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="ef-glass rounded-2xl max-w-lg w-full p-6 space-y-4">
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <h3 class="font-display text-xl font-bold uppercase text-yellow-300">Panel Kontrol Panitia (Admin)</h3>
+        <h3 class="font-display text-xl font-bold uppercase text-yellow-300">Buat Bagan Turnamen Sendiri</h3>
+        <button onclick="closeRequestTournamentModal()" class="text-slate-400 hover:text-white text-lg font-bold">&times;</button>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        Ingin mengadakan turnamen eFootball sendiri tanpa mengganggu turnamen lain? Setelah donasi Saweria, Admin Utama akan membuatkan <strong>Event Room terpisah + PIN Panitia khusus event kamu saja</strong>.
+      </p>
+      <ol class="text-xs text-slate-200 space-y-2 list-decimal list-inside bg-slate-950/70 p-4 rounded-xl border border-white/10">
+        <li>Donate melalui <strong>Saweria</strong> dan cantumkan nama turnamen, jumlah slot, format grup/knockout, serta kontakmu.</li>
+        <li>Admin Utama membuatkan room turnamen khusus untukmu dan memberikan <strong>PIN Panitia event tersebut</strong>.</li>
+        <li>Kamu login pakai <strong>PIN Panitia event tersebut</strong> untuk mengatur jadwal, skor, drawing, &amp; live stream event milikmu saja.</li>
+      </ol>
+      <div class="flex flex-wrap gap-2 pt-2">
+        <a href="https://saweria.co/qidamz" target="_blank" rel="noopener noreferrer"
+          class="flex-1 text-center py-2.5 px-4 rounded-xl ef-btn-yellow font-display text-sm uppercase">
+          1. Donate di Saweria
+        </a>
+        <button onclick="closeRequestTournamentModal(); openAdminModal();"
+          class="py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold uppercase">
+          2. Buka Panel Login
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN & PANITIA MODAL -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="ef-glass rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-6">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <div>
+          <h3 class="font-display text-xl font-bold uppercase text-yellow-300">Panel Kontrol Admin &amp; Panitia</h3>
+          <p id="adminActiveEventInfo" class="text-[11px] text-cyan-300">Event Aktif: -</p>
+        </div>
         <button onclick="closeAdminModal()" class="text-slate-400 hover:text-white text-lg font-bold">&times;</button>
       </div>
 
-      <div>
-        <label class="block text-xs font-semibold uppercase text-slate-300 mb-1">PIN Admin</label>
-        <input id="adminPinInput" type="password" value="123456"
-          class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-white/15 text-sm" />
+      <div class="space-y-2">
+        <label class="block text-xs font-semibold uppercase text-slate-300">PIN Login (Admin Utama atau PIN Panitia Event Aktif)</label>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="adminPinInput" type="password" placeholder="Masukkan PIN kamu..."
+            class="flex-1 px-3.5 py-2 rounded-xl bg-slate-950 border border-white/15 text-sm" />
+          <button type="button" onclick="applyAdminSession()" class="px-4 py-2 rounded-xl bg-cyan-400 text-slate-950 font-bold text-xs uppercase">
+            Verifikasi Mode PIN
+          </button>
+        </div>
+        <p id="pinRoleIndicator" class="text-[11px] text-slate-400">
+          Mode saat ini: <strong class="text-white">Panitia Event Aktif</strong> (hanya kelola event yang sedang dipilih; menu buat event baru khusus Admin Utama).
+        </p>
       </div>
 
-      <div class="space-y-2">
-        <div class="text-xs font-bold uppercase text-cyan-300">Aksi Drawing &amp; Status Pendaftaran</div>
+      <!-- 1. KELOLA EVENT AKTIF -->
+      <div class="space-y-3 border-t border-white/10 pt-4">
+        <div class="text-xs font-bold uppercase text-pink-300">1. Pengaturan Rules Event, YouTube Live &amp; Kode VIP Saweria</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <div>
+            <label class="block text-slate-400 mb-1">Max Player</label>
+            <input id="cfgMaxPlayer" type="number" min="2" max="128" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Jumlah Grup (0 = Knockout)</label>
+            <input id="cfgGroupCount" type="number" min="0" max="16" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Lolos per Grup</label>
+            <select id="cfgAdvancePerGroup" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15">
+              <option value="1">Top 1</option>
+              <option value="2">Top 2</option>
+              <option value="3">Top 3</option>
+              <option value="4">Top 4</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Sistem Leg Grup</label>
+            <select id="cfgLegs" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15">
+              <option value="1">1 Leg (Single)</option>
+              <option value="2">2 Leg (Home-Away)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Poin Menang / Seri / Kalah</label>
+            <div class="grid grid-cols-3 gap-1">
+              <input id="cfgPtsWin" type="number" value="3" class="px-2 py-2 rounded-lg bg-slate-950 border border-white/15 text-center" />
+              <input id="cfgPtsDraw" type="number" value="1" class="px-2 py-2 rounded-lg bg-slate-950 border border-white/15 text-center" />
+              <input id="cfgPtsLoss" type="number" value="0" class="px-2 py-2 rounded-lg bg-slate-950 border border-white/15 text-center" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Kode Master VIP Hari Ini</label>
+            <input id="cfgVipCode" type="text" placeholder="VIPCUP26" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 uppercase font-bold text-yellow-300" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-slate-400 mb-1">Link / ID YouTube Live</label>
+            <input id="cfgYoutubeId" type="text" placeholder="https://youtube.com/live/xxxxx atau ID 11 karakter" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Kunci Live (Saweria VIP)</label>
+            <select id="cfgLiveLocked" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15">
+              <option value="true">Wajib Kode VIP</option>
+              <option value="false">Gratis (Terbuka)</option>
+            </select>
+          </div>
+        </div>
+        <button onclick="saveEventSettings()" class="w-full py-2.5 rounded-xl ef-btn-yellow text-xs uppercase">
+          Simpan Rules &amp; Pengaturan Live Event Ini
+        </button>
+      </div>
+
+      <!-- 2. AKSI DRAWING & SKOR -->
+      <div class="space-y-2 border-t border-white/10 pt-4">
+        <div class="text-xs font-bold uppercase text-cyan-300">2. Aksi Drawing &amp; Status Pendaftaran</div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <button onclick="adminAction('draw_groups')" class="py-2.5 px-3 rounded-xl ef-btn-yellow text-xs uppercase">
-            Drawing 8 Grup + Jadwal
+            Drawing Grup &amp; Buat Jadwal
           </button>
-          <button onclick="adminAction('draw_knockout', { round: 'R16' })" class="py-2.5 px-3 rounded-xl ef-btn-magenta text-xs uppercase">
-            Drawing 16 Besar (Top 2 Grup)
+          <button onclick="adminAction('draw_knockout', { round: 'OPENING' })" class="py-2.5 px-3 rounded-xl ef-btn-magenta text-xs uppercase">
+            Drawing Babak Gugur (Dari Klasemen)
           </button>
-          <button onclick="adminAction('draw_knockout', { round: 'QF' })" class="py-2.5 px-3 rounded-xl bg-cyan-400 text-slate-950 font-bold text-xs uppercase">
-            Drawing Perempat Final (QF)
-          </button>
-          <button onclick="adminAction('draw_knockout', { round: 'SF' })" class="py-2.5 px-3 rounded-xl bg-cyan-400 text-slate-950 font-bold text-xs uppercase">
-            Drawing Semifinal (SF)
-          </button>
-          <button onclick="adminAction('draw_knockout', { round: 'FINAL' })" class="py-2.5 px-3 rounded-xl bg-amber-300 text-slate-950 font-bold text-xs uppercase">
-            Drawing Final
+          <button onclick="adminAction('draw_knockout', { round: 'NEXT' })" class="py-2.5 px-3 rounded-xl bg-cyan-400 text-slate-950 font-bold text-xs uppercase">
+            Drawing Babak Gugur Berikutnya
           </button>
           <div class="flex gap-2">
             <button onclick="adminAction('toggle_registration', { status: 'OPEN' })" class="flex-1 py-2 px-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold">
@@ -515,27 +608,54 @@
         </div>
       </div>
 
-      <div class="space-y-2 border-t border-white/10 pt-4">
-        <div class="text-xs font-bold uppercase text-yellow-300">Input Skor Pertandingan Grup</div>
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-          <select id="adminGroupMatchSelect" class="sm:col-span-2 px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs"></select>
-          <input id="adminGroupScore1" type="number" min="0" placeholder="Skor 1" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs" />
-          <input id="adminGroupScore2" type="number" min="0" placeholder="Skor 2" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs" />
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-white/10 pt-4">
+        <div class="space-y-2">
+          <div class="text-xs font-bold uppercase text-yellow-300">3. Input Skor Grup</div>
+          <select id="adminGroupMatchSelect" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs"></select>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="adminGroupScore1" type="number" min="0" placeholder="Skor 1" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs" />
+            <input id="adminGroupScore2" type="number" min="0" placeholder="Skor 2" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs" />
+          </div>
+          <button onclick="submitGroupScore()" class="w-full py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold uppercase">
+            Simpan Skor Grup
+          </button>
         </div>
-        <button onclick="submitGroupScore()" class="w-full py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold uppercase">
-          Simpan Skor Grup
-        </button>
+
+        <div class="space-y-2">
+          <div class="text-xs font-bold uppercase text-pink-300">4. Input Skor Knockout</div>
+          <select id="adminKoMatchSelect" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs"></select>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="adminKoScore1" type="number" min="0" placeholder="Skor 1" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs" />
+            <input id="adminKoScore2" type="number" min="0" placeholder="Skor 2" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs" />
+          </div>
+          <button onclick="submitKnockoutScore()" class="w-full py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold uppercase">
+            Simpan Skor Knockout
+          </button>
+        </div>
       </div>
 
-      <div class="space-y-2 border-t border-white/10 pt-4">
-        <div class="text-xs font-bold uppercase text-pink-300">Input Skor Pertandingan Knockout</div>
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-          <select id="adminKoMatchSelect" class="sm:col-span-2 px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs"></select>
-          <input id="adminKoScore1" type="number" min="0" placeholder="Skor 1" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs" />
-          <input id="adminKoScore2" type="number" min="0" placeholder="Skor 2" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs" />
+      <!-- 5. BUAT EVENT TURNAMEN BARU (KHUSUS ADMIN UTAMA) -->
+      <div id="masterCreateEventBox" class="space-y-3 border-t border-yellow-300/30 pt-4 bg-yellow-300/5 p-4 rounded-xl">
+        <div class="flex items-center justify-between">
+          <div class="text-xs font-bold uppercase text-yellow-300">5. Buat Bagan / Event Turnamen Baru (Khusus Admin Utama)</div>
+          <span class="text-[10px] px-2 py-0.5 rounded bg-yellow-300/20 text-yellow-200 font-semibold">MASTER ONLY</span>
         </div>
-        <button onclick="submitKnockoutScore()" class="w-full py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold uppercase">
-          Simpan Skor Knockout
+        <p class="text-[11px] text-slate-300">
+          Setelah teman donasi di Saweria, buat room turnamen baru di sini dan berikan <strong>PIN Panitia Khusus</strong> agar ia hanya bisa mengelola event miliknya sendiri.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <input id="newEvtName" type="text" placeholder="Nama Turnamen Baru (misal: Cilegon Cup)" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15" />
+          <input id="newEvtOrganizer" type="text" placeholder="Nama Penyelenggara / Teman" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15" />
+          <input id="newEvtMaxPlayer" type="number" min="2" max="128" value="16" placeholder="Max Player (misal 16)" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15" />
+          <input id="newEvtGroupCount" type="number" min="0" max="16" value="4" placeholder="Jumlah Grup (0 = Knockout)" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15" />
+          <select id="newEvtAdvance" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15">
+            <option value="2">Lolos Top 2 per Grup</option>
+            <option value="1">Lolos Top 1 per Grup</option>
+          </select>
+          <input id="newEvtPin" type="text" placeholder="Buat PIN Panitia Khusus Teman (wajib)" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15" />
+        </div>
+        <button onclick="createNewTournamentEvent()" class="w-full py-2.5 rounded-xl ef-btn-magenta text-xs uppercase">
+          + Buat Room Turnamen Baru Sekarang
         </button>
       </div>
     </div>
@@ -543,15 +663,31 @@
 
   <script>
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxptkRXDfwE6HrSyUJI9b_pEksmQAp1BTH3tQ8PTINZekb7O2GpxomuByviBpJTa59I2Q/exec";
+    let activeEventId = localStorage.getItem("ef_active_event_id") || "";
+    let unlockedYoutubeId = "";
 
     let tournamentState = {
+      events: [],
       config: {
+        eventId: "EVT-MAIN-2026",
         tournamentName: "eFootball Championship Cup 2026",
+        organizer: "Official Admin",
         maxPlayer: 32,
+        groupCount: 8,
+        advancePerGroup: 2,
+        legs: 1,
+        ptsWin: 3,
+        ptsDraw: 1,
+        ptsLoss: 0,
         statusPendaftaran: "OPEN",
         faseTurnamen: "REGISTRATION",
         registeredCount: 0,
-        remainingSlots: 32
+        remainingSlots: 32,
+        liveTitle: "Live Match Arena",
+        liveLocked: true,
+        liveYoutubeId: "",
+        hasLiveStream: false,
+        saweriaUrl: "https://saweria.co/qidamz"
       },
       players: [],
       takenClubs: [],
@@ -561,15 +697,12 @@
     };
 
     let currentMatchFilter = "ALL";
-
     const TEASER_DURATION_MS = 15000;
     const LEGEND_SCENES = [
       {
         img: "./card_ronaldinho.png",
         scene: "HIGHLIGHT 1 OF 4 &bull; ICONIC ERA",
         badge: "BIG TIME LEGEND",
-        ovr: "99",
-        pos: "CF &bull; GOAL POACHER",
         name: "R. RONALDINHO",
         headline: 'THE ART OF <span class="text-yellow-300">LEGENDARY</span> PLAY',
         subtext: "Aksi ikonik penuh kreasi di ruang sempit. Siapkan skuad terbaikmu dan klaim satu slot klub unik!"
@@ -578,39 +711,31 @@
         img: "./card_messi.png",
         scene: "HIGHLIGHT 2 OF 4 &bull; VISION MASTER",
         badge: "EPIC PLAYMAKER",
-        ovr: "98",
-        pos: "AMF &bull; CREATIVE PLAYMAKER",
         name: "L. MESSI",
         headline: 'CONTROL THE <span class="text-cyan-300">TEMPO</span> OF THE PITCH',
-        subtext: "Setiap umpan menentukan nasib. Kumpulkan poin maksimal di fase grup 8 kelompok!"
+        subtext: "Setiap umpan menentukan nasib. Kumpulkan poin maksimal di fase grup!"
       },
       {
         img: "./card_maldini.png",
         scene: "HIGHLIGHT 3 OF 4 &bull; IRON WALL",
         badge: "SHOW TIME LEGEND",
-        ovr: "98",
-        pos: "CB &bull; THE DESTROYER",
         name: "P. MALDINI",
         headline: 'BUILT FOR <span class="text-pink-400">KNOCKOUT</span> PRESSURE',
-        subtext: "Hanya 2 teratas tiap grup yang lolos ke 16 Besar lewat drawing panas menuju partai puncak!"
+        subtext: "Tonton langsung big match melalui Live Match VIP dengan dukungan Saweria!"
       },
       {
         img: "./card_cup.png",
-        scene: "HIGHLIGHT 4 OF 4 &bull; CUP CALL-UP",
+        scene: "HIGHLIGHT 4 OF 4 &bull; MULTI-EVENT HUB",
         badge: "CUP CHAMPION EDITION",
-        ovr: "100",
-        pos: "ST &bull; PHENOMENAL FINISHER",
         name: "EFOOTBALL CUP",
         headline: 'ENTER THE <span class="text-yellow-300">CHAMPIONSHIP</span> LOBBY',
-        subtext: "Daftar klubmu sekarang atau pantau klasemen, jadwal, dan bagan gugur secara real-time."
+        subtext: "Pilih turnamen aktif, daftar klubmu, atau buat bagan turnamenmu sendiri."
       }
     ];
 
     let teaserInterval = null;
     let teaserStartTime = 0;
-    let teaserSoundOn = false;
     let teaserVideoMode = false;
-    let audioCtx = null;
 
     function toggleTeaserMode() {
       const vidBox = document.getElementById("teaserVideoBox");
@@ -623,7 +748,7 @@
         cardBox.classList.add("hidden");
         vidBox.classList.remove("hidden");
         vid.play().catch(() => {
-          showToast("Video teaser belum tersedia atau gagal diputar, kembali ke mode Kartu.", true);
+          showToast("Video teaser belum di-upload, kembali ke mode Kartu.", true);
           teaserVideoMode = false;
           vidBox.classList.add("hidden");
           cardBox.classList.remove("hidden");
@@ -638,52 +763,14 @@
       }
     }
 
-    function playTeaserPulse() {
-      if (!teaserSoundOn) return;
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(140, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(55, audioCtx.currentTime + 0.14);
-        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.16);
-      } catch (_) {}
-    }
-
-    function toggleTeaserAudio() {
-      teaserSoundOn = !teaserSoundOn;
-      document.getElementById("btnTeaserSound").textContent = teaserSoundOn ? "Sound: ON" : "Sound: OFF";
-      if (teaserVideoMode) {
-        document.getElementById("teaserVideoPlayer").muted = !teaserSoundOn;
-      }
-      if (teaserSoundOn) playTeaserPulse();
-    }
-
     function applyLegendScene(index) {
       const item = LEGEND_SCENES[index % LEGEND_SCENES.length];
-      const imgEl = document.getElementById("legendCardImg");
-      imgEl.style.display = "block";
-      document.getElementById("legendFallbackBox").classList.add("hidden");
-      imgEl.src = item.img;
+      document.getElementById("legendCardImg").src = item.img;
       document.getElementById("teaserSceneLabel").innerHTML = item.scene;
       document.getElementById("legendRarityBadge").textContent = item.badge;
-      document.getElementById("legendOverall").textContent = item.ovr;
-      document.getElementById("legendPos").innerHTML = item.pos;
       document.getElementById("legendName").textContent = item.name;
       document.getElementById("teaserHeadline").innerHTML = item.headline;
       document.getElementById("teaserSubtext").textContent = item.subtext;
-
-      const card = document.getElementById("legendCardShowcase");
-      card.style.animation = "none";
-      void card.offsetWidth;
-      card.style.animation = "legendZoomPulse 3.75s ease-in-out infinite";
-      playTeaserPulse();
     }
 
     function startTeaser(durationMs = TEASER_DURATION_MS) {
@@ -700,19 +787,14 @@
         document.getElementById("teaserProgressBar").style.width = pct + "%";
 
         const secElapsed = Math.min(15, Math.floor(elapsed / 1000));
-        const secTotal = Math.round(durationMs / 1000);
-        document.getElementById("teaserTimerText").textContent =
-          `00:${String(secElapsed).padStart(2, "0")} / 00:${String(secTotal).padStart(2, "0")}`;
+        document.getElementById("teaserTimerText").textContent = `00:${String(secElapsed).padStart(2, "0")} / 00:15`;
 
         const sceneIdx = Math.min(3, Math.floor((elapsed / durationMs) * LEGEND_SCENES.length));
         if (sceneIdx !== lastSceneIdx) {
           lastSceneIdx = sceneIdx;
           applyLegendScene(sceneIdx);
         }
-
-        if (elapsed >= durationMs) {
-          skipTeaser();
-        }
+        if (elapsed >= durationMs) skipTeaser();
       }, 90);
     }
 
@@ -722,9 +804,7 @@
       if (vid) vid.pause();
       const overlay = document.getElementById("teaserOverlay");
       overlay.classList.add("teaser-exit");
-      setTimeout(() => {
-        overlay.classList.add("hidden");
-      }, 420);
+      setTimeout(() => overlay.classList.add("hidden"), 420);
     }
 
     function replayTeaser() {
@@ -740,7 +820,7 @@
         : "px-4 py-3 rounded-xl shadow-2xl border text-sm font-semibold bg-slate-900/95 border-yellow-300/50 text-yellow-200";
       box.classList.remove("hidden");
       clearTimeout(window.toastTimer);
-      window.toastTimer = setTimeout(() => box.classList.add("hidden"), 3800);
+      window.toastTimer = setTimeout(() => box.classList.add("hidden"), 4000);
     }
 
     function switchTab(tabName) {
@@ -756,39 +836,41 @@
       });
     }
 
-    function isValidGasUrl(url) {
-      return typeof url === "string" && url.startsWith("https://script.google.com/macros/s/");
+    function switchEvent(newEventId) {
+      activeEventId = newEventId;
+      unlockedYoutubeId = "";
+      localStorage.setItem("ef_active_event_id", newEventId);
+      refreshData();
     }
 
     async function refreshData() {
-      if (!isValidGasUrl(GAS_WEB_APP_URL)) {
-        showToast("GAS_WEB_APP_URL belum valid.", true);
-        renderAll();
-        return;
-      }
       try {
-        const res = await fetch(GAS_WEB_APP_URL);
+        const url = activeEventId
+          ? `${GAS_WEB_APP_URL}?eventId=${encodeURIComponent(activeEventId)}`
+          : GAS_WEB_APP_URL;
+        const res = await fetch(url);
         const json = await res.json();
         if (!json.success) throw new Error(json.error || "Gagal memuat data");
         tournamentState = json.data;
+        activeEventId = tournamentState.config.eventId;
+        localStorage.setItem("ef_active_event_id", activeEventId);
         renderAll();
       } catch (err) {
-        showToast("Error: " + err.message, true);
+        showToast("Sync Error: " + err.message, true);
       }
     }
 
     async function postAction(action, extra = {}) {
-      if (!isValidGasUrl(GAS_WEB_APP_URL)) {
-        throw new Error("GAS_WEB_APP_URL belum valid.");
-      }
       const res = await fetch(GAS_WEB_APP_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action, ...extra })
+        body: JSON.stringify({ action, eventId: activeEventId, ...extra })
       });
       const json = await res.json();
       if (!json.success) throw new Error(json.error || "Aksi gagal");
       tournamentState = json.data;
+      activeEventId = tournamentState.config.eventId;
+      localStorage.setItem("ef_active_event_id", activeEventId);
       renderAll();
       return json.result;
     }
@@ -804,9 +886,8 @@
         btn.disabled = false;
         return;
       }
-
       if (tournamentState.takenClubs.includes(val)) {
-        msg.textContent = "Klub ini sudah dipakai peserta lain! Pilih nama klub unik.";
+        msg.textContent = "Klub ini sudah dipakai peserta lain!";
         msg.className = "text-[11px] mt-1 text-rose-400 font-semibold";
         btn.disabled = true;
       } else {
@@ -821,7 +902,6 @@
       const btn = document.getElementById("btnSubmitRegister");
       btn.disabled = true;
       btn.textContent = "MEMPROSES...";
-
       try {
         const payload = {
           namaPlayer: document.getElementById("inpNamaPlayer").value.trim(),
@@ -830,13 +910,7 @@
           playstyle: document.getElementById("inpPlaystyle").value,
           avatar3d: document.getElementById("inpAvatar3d").value
         };
-
         const result = await postAction("register", payload);
-        localStorage.setItem("efootball_cup_my_reg", JSON.stringify({
-          namaPlayer: payload.namaPlayer,
-          namaKlub: payload.namaKlub,
-          playstyle: payload.playstyle
-        }));
         document.getElementById("registerForm").reset();
         showToast(result.message || "Berhasil mendaftar!");
       } catch (err) {
@@ -848,50 +922,109 @@
       }
     }
 
+    async function unlockLiveStream() {
+      const code = document.getElementById("vipCodeInput").value.trim();
+      if (!code) {
+        showToast("Masukkan Kode VIP terlebih dahulu.", true);
+        return;
+      }
+      try {
+        const res = await postAction("verify_vip_code", { code });
+        if (res.unlocked) {
+          unlockedYoutubeId = res.youtubeId;
+          showToast(res.message || "Akses VIP terbuka!");
+          renderLiveSection();
+        }
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
     function renderAll() {
       const cfg = tournamentState.config;
-      document.getElementById("tournamentTitle").textContent = cfg.tournamentName;
+
+      const switcher = document.getElementById("eventSwitcher");
+      if (tournamentState.events && tournamentState.events.length) {
+        switcher.innerHTML = tournamentState.events.map(ev =>
+          `<option value="${escapeHtml(ev.eventId)}" ${ev.eventId === cfg.eventId ? "selected" : ""}>
+            ${escapeHtml(ev.tournamentName)}
+          </option>`
+        ).join("");
+      }
+
       document.getElementById("phaseBadge").textContent = "PHASE: " + cfg.faseTurnamen;
       document.getElementById("slotCounter").textContent = `${cfg.registeredCount} / ${cfg.maxPlayer} Player`;
       document.getElementById("gridCountText").textContent = cfg.registeredCount;
+      document.getElementById("gridMaxText").textContent = cfg.maxPlayer;
+      document.getElementById("organizerLabel").textContent = "By " + cfg.organizer;
+
+      const ruleText = cfg.groupCount === 0
+        ? `Langsung Knockout • Max ${cfg.maxPlayer} Player`
+        : `${cfg.groupCount} Grup • Top ${cfg.advancePerGroup} • ${cfg.legs} Leg`;
+      document.getElementById("rulesSummaryBadge").textContent = ruleText;
+      document.getElementById("formatFooterText").innerHTML = `Format: <strong class="text-yellow-300">${cfg.maxPlayer} Player &bull; ${ruleText}</strong>`;
 
       const regBadge = document.getElementById("regStatusBadge");
       const btnReg = document.getElementById("btnSubmitRegister");
       if (cfg.statusPendaftaran === "OPEN" && cfg.remainingSlots > 0) {
-        regBadge.textContent = `PENDAFTARAN OPEN (${cfg.remainingSlots} SLOT TERSISA)`;
+        regBadge.textContent = `OPEN (${cfg.remainingSlots} SLOT)`;
         regBadge.className = "px-2.5 py-0.5 rounded-full font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40";
         btnReg.disabled = false;
       } else {
-        regBadge.textContent = "PENDAFTARAN DITUTUP / PENUH";
+        regBadge.textContent = "DITUTUP / PENUH";
         regBadge.className = "px-2.5 py-0.5 rounded-full font-bold bg-rose-500/20 text-rose-300 border border-rose-400/40";
         btnReg.disabled = true;
       }
 
-      const saved = localStorage.getItem("efootball_cup_my_reg");
-      const myBox = document.getElementById("myRegistrationBox");
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        myBox.classList.remove("hidden");
-        document.getElementById("myRegistrationDetail").textContent =
-          `Player: ${parsed.namaPlayer} • Klub: ${parsed.namaKlub} • Gaya Main: ${parsed.playstyle}`;
-      }
-
+      renderLiveSection();
       renderPlayersGrid();
       renderStandings();
       renderGroupMatches();
       renderKnockout();
-      populateAdminMatchSelects();
+      populateAdminPanel();
+    }
+
+    function renderLiveSection() {
+      const cfg = tournamentState.config;
+      document.getElementById("liveStreamTitle").textContent = cfg.liveTitle || "Live Match Arena";
+      document.getElementById("saweriaDonateBtn").href = cfg.saweriaUrl || "https://saweria.co/qidamz";
+
+      const gateBox = document.getElementById("liveGateBox");
+      const playerBox = document.getElementById("livePlayerContainer");
+      const embedWrapper = document.getElementById("youtubeEmbedWrapper");
+
+      const ytId = !cfg.liveLocked ? cfg.liveYoutubeId : unlockedYoutubeId;
+
+      if (!cfg.liveLocked || ytId) {
+        gateBox.classList.add("hidden");
+        playerBox.classList.remove("hidden");
+        if (ytId) {
+          embedWrapper.innerHTML = `
+            <iframe class="w-full h-full"
+              src="https://www.youtube.com/embed/${encodeURIComponent(ytId)}?autoplay=1&rel=0"
+              title="eFootball Live Stream"
+              frameborder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen>
+            </iframe>`;
+        } else {
+          embedWrapper.innerHTML = `<p class="text-sm text-slate-300 p-6 text-center">Akses VIP aktif, namun panitia belum memulai link YouTube Live saat ini.</p>`;
+        }
+      } else {
+        gateBox.classList.remove("hidden");
+        playerBox.classList.add("hidden");
+      }
     }
 
     function renderPlayersGrid() {
       const grid = document.getElementById("playersGrid");
       if (!tournamentState.players.length) {
-        grid.innerHTML = `<div class="col-span-full ef-glass rounded-xl p-6 text-center text-sm text-slate-400">Belum ada peserta terdaftar.</div>`;
+        grid.innerHTML = `<div class="col-span-full ef-glass rounded-xl p-6 text-center text-sm text-slate-400">Belum ada peserta terdaftar di turnamen ini.</div>`;
         return;
       }
 
       grid.innerHTML = tournamentState.players.map((p, idx) => `
-        <div class="ef-card-3d rounded-xl p-4 flex flex-col justify-between tilt-item">
+        <div class="ef-card-3d rounded-xl p-4 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between text-xs mb-2">
               <span class="font-display font-bold text-yellow-300">#${String(idx + 1).padStart(2, "0")}</span>
@@ -904,17 +1037,23 @@
           </div>
           <div class="mt-3 pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-pink-300 font-medium">
             <span>${escapeHtml(p.playstyle)}</span>
-            <span>3D READY</span>
+            <span>LOCKED</span>
           </div>
         </div>
       `).join("");
-
-      attachTiltListeners();
     }
 
     function renderStandings() {
       const container = document.getElementById("standingsGrid");
-      const groups = ["A", "B", "C", "D", "E", "F", "G", "H"];
+      const cfg = tournamentState.config;
+
+      if (cfg.groupCount === 0) {
+        container.innerHTML = `<div class="col-span-full ef-glass rounded-xl p-6 text-center text-sm text-slate-300">Turnamen ini menggunakan sistem <strong>Langsung Knockout</strong> (tanpa fase grup).</div>`;
+        return;
+      }
+
+      const groups = [];
+      for (let i = 0; i < cfg.groupCount; i++) groups.push(String.fromCharCode(65 + i));
 
       container.innerHTML = groups.map(g => {
         const rows = tournamentState.standings
@@ -922,7 +1061,7 @@
           .sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf);
 
         const bodyHtml = rows.map((r, i) => {
-          const isQualified = i < 2 && r.namaPlayer && r.namaPlayer !== "BYE";
+          const isQualified = i < cfg.advancePerGroup && r.namaPlayer;
           return `
             <tr class="${isQualified ? "bg-emerald-500/15" : ""} border-b border-white/5">
               <td class="py-2 px-2 font-bold ${isQualified ? "text-emerald-300" : "text-slate-400"}">${i + 1}</td>
@@ -944,7 +1083,7 @@
           <div class="ef-glass rounded-xl p-4">
             <div class="flex items-center justify-between mb-2">
               <h3 class="font-display text-lg font-bold uppercase text-yellow-300">Grup ${g}</h3>
-              <span class="text-[11px] text-emerald-300">Top 2 Lolos</span>
+              <span class="text-[11px] text-emerald-300">Top ${cfg.advancePerGroup} Lolos</span>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
@@ -960,7 +1099,7 @@
                     <th class="py-1.5 px-2 text-center">Pts</th>
                   </tr>
                 </thead>
-                <tbody>${bodyHtml}</tbody>
+                <tbody>${bodyHtml || '<tr><td colspan="8" class="py-4 text-center text-xs text-slate-400">Menunggu drawing grup</td></tr>'}</tbody>
               </table>
             </div>
           </div>
@@ -983,13 +1122,12 @@
     function renderGroupMatches() {
       const list = document.getElementById("matchesList");
       const filtered = tournamentState.groupMatches.filter(m => {
-        if (!m.player1 || m.player1 === "BYE") return false;
         if (currentMatchFilter === "ALL") return true;
         return m.status === currentMatchFilter;
       });
 
       if (!filtered.length) {
-        list.innerHTML = `<div class="col-span-full ef-glass rounded-xl p-6 text-center text-sm text-slate-400">Belum ada pertandingan untuk filter ini.</div>`;
+        list.innerHTML = `<div class="col-span-full ef-glass rounded-xl p-6 text-center text-sm text-slate-400">Belum ada jadwal pertandingan grup.</div>`;
         return;
       }
 
@@ -1000,7 +1138,7 @@
         return `
           <div class="ef-glass rounded-xl p-4 flex flex-col gap-2">
             <div class="flex items-center justify-between text-[11px]">
-              <span class="font-bold text-cyan-300">${escapeHtml(m.matchId)} &bull; GRUP ${escapeHtml(m.grup)}</span>
+              <span class="font-bold text-cyan-300">${escapeHtml(m.matchId)} &bull; GRUP ${escapeHtml(m.grup)} (LEG ${m.leg})</span>
               <span class="px-2 py-0.5 rounded font-bold ${isDone ? "bg-emerald-500/20 text-emerald-300" : "bg-amber-400/20 text-amber-300"}">
                 ${isDone ? "SELESAI" : "AKAN MAIN"}
               </span>
@@ -1025,15 +1163,19 @@
 
     function renderKnockout() {
       const grid = document.getElementById("knockoutGrid");
-      const rounds = ["R16", "QF", "SF", "FINAL"];
+      const rounds = ["R32", "R16", "QF", "SF", "FINAL"];
       const roundLabels = {
+        R32: "32 Besar",
         R16: "16 Besar",
         QF: "Perempat Final",
         SF: "Semifinal",
         FINAL: "Grand Final"
       };
 
-      grid.innerHTML = rounds.map(r => {
+      const activeRounds = rounds.filter(r => tournamentState.knockoutMatches.some(m => m.round === r));
+      const showRounds = activeRounds.length ? activeRounds : ["R16", "QF", "SF", "FINAL"];
+
+      grid.innerHTML = showRounds.map(r => {
         const matches = tournamentState.knockoutMatches.filter(m => m.round === r);
         const cards = matches.map(m => {
           const s1 = m.skor1 !== null ? m.skor1 : "-";
@@ -1059,40 +1201,107 @@
         return `
           <div class="ef-glass rounded-xl p-4 space-y-3">
             <h3 class="font-display text-base font-bold uppercase text-pink-300 border-b border-white/10 pb-1.5">
-              ${roundLabels[r]}
+              ${roundLabels[r] || r}
             </h3>
-            <div class="space-y-2.5">${cards}</div>
+            <div class="space-y-2.5">${cards || '<p class="text-xs text-slate-500">Menunggu drawing</p>'}</div>
           </div>
         `;
       }).join("");
     }
 
+    function openRequestTournamentModal() {
+      document.getElementById("requestEventModal").classList.remove("hidden");
+    }
+
+    function closeRequestTournamentModal() {
+      document.getElementById("requestEventModal").classList.add("hidden");
+    }
+
     function openAdminModal() {
       document.getElementById("adminModal").classList.remove("hidden");
+      applyAdminSession();
     }
 
     function closeAdminModal() {
       document.getElementById("adminModal").classList.add("hidden");
     }
 
-    function populateAdminMatchSelects() {
+    function applyAdminSession() {
+      const pin = document.getElementById("adminPinInput").value.trim();
+      const createBox = document.getElementById("masterCreateEventBox");
+      const roleInd = document.getElementById("pinRoleIndicator");
+
+      // Bagian pembuatan event baru hanya ditampilkan bila PIN cocok dengan MASTER_ADMIN_PIN (default 123456)
+      if (pin === "123456") {
+        createBox.classList.remove("hidden");
+        roleInd.innerHTML = 'Mode terdeteksi: <strong class="text-yellow-300">Admin Utama (Master)</strong> — bisa mengelola semua event &amp; membuat event baru.';
+      } else {
+        createBox.classList.add("hidden");
+        roleInd.innerHTML = 'Mode terdeteksi: <strong class="text-cyan-300">Panitia Event Aktif</strong> — hanya bisa mengelola event yang sedang dipilih.';
+      }
+    }
+
+    function populateAdminPanel() {
+      const cfg = tournamentState.config;
+      document.getElementById("adminActiveEventInfo").textContent = `Event Aktif: ${cfg.tournamentName} (${cfg.eventId})`;
+      document.getElementById("cfgMaxPlayer").value = cfg.maxPlayer;
+      document.getElementById("cfgGroupCount").value = cfg.groupCount;
+      document.getElementById("cfgAdvancePerGroup").value = cfg.advancePerGroup;
+      document.getElementById("cfgLegs").value = cfg.legs;
+      document.getElementById("cfgPtsWin").value = cfg.ptsWin;
+      document.getElementById("cfgPtsDraw").value = cfg.ptsDraw;
+      document.getElementById("cfgPtsLoss").value = cfg.ptsLoss;
+      document.getElementById("cfgLiveLocked").value = String(cfg.liveLocked);
+
       const grpSel = document.getElementById("adminGroupMatchSelect");
-      const validGrp = tournamentState.groupMatches.filter(m => m.player1 && m.player1 !== "BYE");
-      grpSel.innerHTML = validGrp.map(m =>
+      grpSel.innerHTML = tournamentState.groupMatches.map(m =>
         `<option value="${m.rowIndex}">${m.matchId} (${m.klub1} vs ${m.klub2}) [${m.status}]</option>`
       ).join("");
 
       const koSel = document.getElementById("adminKoMatchSelect");
       koSel.innerHTML = tournamentState.knockoutMatches.map(m =>
-        `<option value="${m.rowIndex}">${m.matchId} (${m.klub1 || m.player1 || "TBD"} vs ${m.klub2 || m.player2 || "TBD"})</option>`
+        `<option value="${m.rowIndex}">${m.matchId} (${m.klub1 || "TBD"} vs ${m.klub2 || "TBD"})</option>`
       ).join("");
+
+      applyAdminSession();
+    }
+
+    async function saveEventSettings() {
+      const payload = {
+        maxPlayer: Number(document.getElementById("cfgMaxPlayer").value),
+        groupCount: Number(document.getElementById("cfgGroupCount").value),
+        advancePerGroup: Number(document.getElementById("cfgAdvancePerGroup").value),
+        legs: Number(document.getElementById("cfgLegs").value),
+        ptsWin: Number(document.getElementById("cfgPtsWin").value),
+        ptsDraw: Number(document.getElementById("cfgPtsDraw").value),
+        ptsLoss: Number(document.getElementById("cfgPtsLoss").value),
+        liveLocked: document.getElementById("cfgLiveLocked").value === "true"
+      };
+      const vipCode = document.getElementById("cfgVipCode").value.trim();
+      const ytId = document.getElementById("cfgYoutubeId").value.trim();
+      if (vipCode) payload.vipAccessCode = vipCode;
+      if (ytId) payload.liveYoutubeId = ytId;
+
+      await adminAction("update_event_settings", payload);
+    }
+
+    async function createNewTournamentEvent() {
+      const payload = {
+        tournamentName: document.getElementById("newEvtName").value.trim(),
+        organizer: document.getElementById("newEvtOrganizer").value.trim(),
+        maxPlayer: Number(document.getElementById("newEvtMaxPlayer").value),
+        groupCount: Number(document.getElementById("newEvtGroupCount").value),
+        advancePerGroup: Number(document.getElementById("newEvtAdvance").value),
+        eventPin: document.getElementById("newEvtPin").value.trim()
+      };
+      await adminAction("create_event", payload);
     }
 
     async function adminAction(action, extra = {}) {
       const pin = document.getElementById("adminPinInput").value;
       try {
         const res = await postAction(action, { pin, ...extra });
-        showToast(res.message || "Aksi admin berhasil!");
+        showToast(res.message || "Aksi berhasil!");
       } catch (err) {
         showToast(err.message, true);
       }
@@ -1115,34 +1324,6 @@
     function updatePreviewModel() {
       const mv = document.getElementById("playerModel");
       mv.src = "./" + document.getElementById("inpAvatar3d").value;
-    }
-
-    const stage = document.getElementById("stage3d");
-    const parallaxLayer = document.getElementById("parallaxLayer");
-    if (stage && parallaxLayer) {
-      stage.addEventListener("mousemove", (e) => {
-        const rect = stage.getBoundingClientRect();
-        const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-        const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-        parallaxLayer.style.transform = `translate3d(${nx * 10}px, ${ny * 8}px, 0) rotateY(${nx * 6}deg) rotateX(${-ny * 6}deg)`;
-      });
-      stage.addEventListener("mouseleave", () => {
-        parallaxLayer.style.transform = "translate3d(0, 0, 0) rotateY(0deg) rotateX(0deg)";
-      });
-    }
-
-    function attachTiltListeners() {
-      document.querySelectorAll(".tilt-item").forEach(card => {
-        card.addEventListener("mousemove", (e) => {
-          const rect = card.getBoundingClientRect();
-          const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-          const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-          card.style.transform = `perspective(700px) rotateX(${-ny * 7}deg) rotateY(${nx * 7}deg) translateY(-2px)`;
-        });
-        card.addEventListener("mouseleave", () => {
-          card.style.transform = "perspective(700px) rotateX(0deg) rotateY(0deg) translateY(0)";
-        });
-      });
     }
 
     function escapeHtml(str) {
