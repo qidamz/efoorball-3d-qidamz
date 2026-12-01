@@ -1152,61 +1152,86 @@
 
     // ==================== KOMUNIKASI ANTAR LAWAN & REMINDER WA ====================
     function normalizeWaNumber(raw) {
-      let digits = String(raw || "").replace(/\D/g, "");
-      if (!digits) return "";
-      if (digits.startsWith("0")) digits = "62" + digits.slice(1);
-      return digits;
-    }
+  let digits = String(raw ?? "").replace(/\D/g, "");
+  if (!digits) return "";
+  if (digits.startsWith("0")) {
+    digits = "62" + digits.slice(1);
+  } else if (digits.startsWith("8")) {
+    digits = "62" + digits;
+  }
+  return digits;
+}
 
-    function getPlayerPhoneByName(playerName) {
-      const target = String(playerName || "").trim().toLowerCase();
-      if (!target) return "";
-      const found = (tournamentState.players || []).find(p =>
-        String(p.namaPlayer || "").trim().toLowerCase() === target
-      );
-      return found ? normalizeWaNumber(found.noWa) : "";
-    }
+function normalizeTextKey(val) {
+  return String(val ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ");
+}
 
-    function openWaChat(phone, messageText) {
-      const cleanPhone = normalizeWaNumber(phone);
-      const encoded = encodeURIComponent(messageText);
-      const url = cleanPhone
-        ? `https://wa.me/${cleanPhone}?text=${encoded}`
-        : `https://wa.me/?text=${encoded}`;
-      window.open(url, "_blank", "noopener,noreferrer");
-    }
+function getPlayerPhoneByName(playerName, fallbackClub = "") {
+  const players = tournamentState.players || [];
+  const targetName = normalizeTextKey(playerName);
+  const targetClub = normalizeTextKey(fallbackClub);
 
-    function sendMatchReminderWa(matchObj, targetSide) {
-      const isP1 = targetSide === "P1";
-      const playerName = isP1 ? matchObj.player1 : matchObj.player2;
-      const clubName = isP1 ? matchObj.klub1 : matchObj.klub2;
-      const oppName = isP1 ? matchObj.player2 : matchObj.player1;
-      const oppClub = isP1 ? matchObj.klub2 : matchObj.klub1;
-      const phone = getPlayerPhoneByName(playerName);
-      const evtName = tournamentState.config.tournamentName || "eFootball Championship";
+  // 1. Cocokkan berdasarkan nama player di sheet PLAYERS
+  let matched = players.find(p => normalizeTextKey(p.namaPlayer) === targetName);
 
-      const msg = [
-        `*[REMINDER JADWAL 1x24 JAM - ${evtName}]*`,
-        `Halo *${playerName}* (${clubName}),`,
-        `Match *${matchObj.matchId}* (Grup ${matchObj.grup}) melawan *${oppName}* (${oppClub}) memiliki batas waktu pelaksanaan *1x24 jam*.`,
-        `Mohon segera koordinasi jadwal tanding & room. Jika tidak merespon atau tidak bermain melewati batas 1x24 jam, Admin akan mengambil keputusan skor.`
-      ].join("\n");
+  // 2. Fallback: cocokkan berdasarkan nama klub jika nama player tidak sama persis
+  if (!matched && targetClub) {
+    matched = players.find(p => normalizeTextKey(p.namaKlub) === targetClub);
+  }
 
-      openWaChat(phone, msg);
-    }
+  return matched ? normalizeWaNumber(matched.noWa) : "";
+}
 
-    function chatWithOpponentWa(matchObj, fromSide) {
-      const isFromP1 = fromSide === "P1";
-      const senderName = isFromP1 ? matchObj.player1 : matchObj.player2;
-      const senderClub = isFromP1 ? matchObj.klub1 : matchObj.klub2;
-      const oppName = isFromP1 ? matchObj.player2 : matchObj.player1;
-      const oppClub = isFromP1 ? matchObj.klub2 : matchObj.klub1;
-      const oppPhone = getPlayerPhoneByName(oppName);
-      const evtName = tournamentState.config.tournamentName || "eFootball Championship";
+function openWaChat(phone, messageText, labelContext = "") {
+  const cleanPhone = normalizeWaNumber(phone);
+  const encoded = encodeURIComponent(messageText);
 
-      const msg = `Halo *${oppName}* (${oppClub}), saya *${senderName}* (${senderClub}) lawan tanding kamu di *${evtName}* [Match ${matchObj.matchId} - Grup ${matchObj.grup}]. Yuk koordinasi jadwal main & room!`;
-      openWaChat(oppPhone, msg);
-    }
+  if (!cleanPhone) {
+    showToast(`Nomor WA ${labelContext || "pemain"} tidak ditemukan di sheet PLAYERS.`, true);
+  }
+
+  const url = cleanPhone
+    ? `https://wa.me/${cleanPhone}?text=${encoded}`
+    : `https://wa.me/?text=${encoded}`;
+
+  window.open(url, "_blank", "noopener,noreferrer");
+}
+
+function sendMatchReminderWa(matchObj, targetSide) {
+  const isP1 = targetSide === "P1";
+  const playerName = isP1 ? matchObj.player1 : matchObj.player2;
+  const clubName = isP1 ? matchObj.klub1 : matchObj.klub2;
+  const oppName = isP1 ? matchObj.player2 : matchObj.player1;
+  const oppClub = isP1 ? matchObj.klub2 : matchObj.klub1;
+  const phone = getPlayerPhoneByName(playerName, clubName);
+  const evtName = tournamentState.config.tournamentName || "eFootball Championship";
+
+  const msg = [
+    `*[REMINDER JADWAL 1x24 JAM - ${evtName}]*`,
+    `Halo *${playerName}* (${clubName}),`,
+    `Match *${matchObj.matchId}* (Grup ${matchObj.grup}) melawan *${oppName}* (${oppClub}) memiliki batas waktu pelaksanaan *1x24 jam*.`,
+    `Mohon segera koordinasi jadwal tanding & room. Jika tidak merespon atau tidak bermain melewati batas 1x24 jam, Admin akan mengambil keputusan skor.`
+  ].join("\n");
+
+  openWaChat(phone, msg, playerName);
+}
+
+function chatWithOpponentWa(matchObj, fromSide) {
+  // fromSide = 'P1' berarti Player 1 ingin menghubungi lawan (Player 2), dan sebaliknya
+  const isFromP1 = fromSide === "P1";
+  const senderName = isFromP1 ? matchObj.player1 : matchObj.player2;
+  const senderClub = isFromP1 ? matchObj.klub1 : matchObj.klub2;
+  const oppName = isFromP1 ? matchObj.player2 : matchObj.player1;
+  const oppClub = isFromP1 ? matchObj.klub2 : matchObj.klub1;
+  const oppPhone = getPlayerPhoneByName(oppName, oppClub);
+  const evtName = tournamentState.config.tournamentName || "eFootball Championship";
+
+  const msg = `Halo *${oppName}* (${oppClub}), saya *${senderName}* (${senderClub}) lawan tanding kamu di *${evtName}* [Match ${matchObj.matchId} - Grup ${matchObj.grup}]. Yuk koordinasi jadwal main & room!`;
+  openWaChat(oppPhone, msg, oppName);
+}
 
     // ==================== TANGGAL & REKAP HASIL PER TANGGAL ====================
     function extractMatchDateKey(matchObj) {
