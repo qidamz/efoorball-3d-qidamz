@@ -817,7 +817,6 @@
         bgmAudioCtx.resume();
       }
 
-      // Arpeggio synth stadium bernuansa energik
       const notes = [220.0, 277.18, 329.63, 440.0, 329.63, 277.18, 246.94, 369.99];
       let step = 0;
 
@@ -864,7 +863,6 @@
           btn.textContent = "BGM: ON";
           showToast("Background Music aktif!");
         }).catch(() => {
-          // Jika file bgm_stadium.mp3 belum ada, jalankan synth BGM bawaan
           startSynthBgm();
           btn.textContent = "BGM: ON";
           showToast("Background Music (Synth Arena) aktif!");
@@ -1150,111 +1148,110 @@
       }
     }
 
-    // ==================== KOMUNIKASI ANTAR LAWAN & REMINDER WA ====================
+    // ==================== KOMUNIKASI ANTAR LAWAN & REMINDER WA (BY PLAYERID) ====================
     function normalizeWaNumber(raw) {
-  let digits = String(raw ?? "").replace(/\D/g, "");
-  if (!digits) return "";
-  if (digits.startsWith("0")) {
-    digits = "62" + digits.slice(1);
-  } else if (digits.startsWith("8")) {
-    digits = "62" + digits;
-  }
-  return digits;
-}
+      let digits = String(raw ?? "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("0")) {
+        digits = "62" + digits.slice(1);
+      } else if (digits.startsWith("8")) {
+        digits = "62" + digits;
+      }
+      return digits;
+    }
 
-function normalizeIdKey(val) {
-  return String(val ?? "").trim().toUpperCase();
-}
+    function normalizeIdKey(val) {
+      return String(val ?? "").trim().toUpperCase();
+    }
 
-function normalizeNameKey(val) {
-  return String(val ?? "").trim().toLowerCase().replace(/\s+/g, " ");
-}
+    function normalizeNameKey(val) {
+      return String(val ?? "").trim().toLowerCase().replace(/\s+/g, " ");
+    }
 
-function getPlayerRecord({ playerId = "", playerName = "", clubName = "" } = {}) {
-  const players = tournamentState.players || [];
-  const targetId = normalizeIdKey(playerId);
-  const targetName = normalizeNameKey(playerName);
-  const targetClub = normalizeNameKey(clubName);
+    function findPlayerFromSheetById({ playerId = "", playerName = "", clubName = "" } = {}) {
+      const players = tournamentState.players || [];
+      const targetId = normalizeIdKey(playerId);
+      const targetName = normalizeNameKey(playerName);
+      const targetClub = normalizeNameKey(clubName);
 
-  // 1. Prioritas utama: cocokkan berdasarkan PlayerID di sheet PLAYERS
-  if (targetId) {
-    const byId = players.find(p => normalizeIdKey(p.playerId) === targetId);
-    if (byId) return byId;
-  }
+      // Cocokkan berdasarkan PlayerID di sheet PLAYERS
+      if (targetId) {
+        const byId = players.find(p => normalizeIdKey(p.playerId) === targetId);
+        if (byId) return byId;
+      }
 
-  // 2. Fallback: cocokkan berdasarkan NamaPlayer atau NamaKlub
-  if (targetName) {
-    const byName = players.find(p => normalizeNameKey(p.namaPlayer) === targetName);
-    if (byName) return byName;
-  }
-  if (targetClub) {
-    const byClub = players.find(p => normalizeNameKey(p.namaKlub) === targetClub);
-    if (byClub) return byClub;
-  }
+      // Fallback bila objek match belum menyertakan field PlayerID terpisah
+      if (targetName) {
+        const byName = players.find(p => normalizeNameKey(p.namaPlayer) === targetName);
+        if (byName) return byName;
+      }
+      if (targetClub) {
+        const byClub = players.find(p => normalizeNameKey(p.namaKlub) === targetClub);
+        if (byClub) return byClub;
+      }
 
-  return null;
-}
+      return null;
+    }
 
-function getPlayerPhoneById(playerId, fallbackName = "", fallbackClub = "") {
-  const rec = getPlayerRecord({ playerId, playerName: fallbackName, clubName: fallbackClub });
-  return rec ? normalizeWaNumber(rec.noWa) : "";
-}
+    function getWaNumberByPlayerId(playerId, fallbackName = "", fallbackClub = "") {
+      const rec = findPlayerFromSheetById({ playerId, playerName: fallbackName, clubName: fallbackClub });
+      return rec ? normalizeWaNumber(rec.noWa) : "";
+    }
 
-function openWaChat(phone, messageText, labelContext = "") {
-  const cleanPhone = normalizeWaNumber(phone);
-  const encoded = encodeURIComponent(messageText);
+    function openWaChat(phone, messageText, labelContext = "") {
+      const cleanPhone = normalizeWaNumber(phone);
+      const encoded = encodeURIComponent(messageText);
 
-  if (!cleanPhone) {
-    showToast(`Nomor WA ${labelContext || "pemain"} tidak ditemukan di sheet PLAYERS.`, true);
-  }
+      if (!cleanPhone) {
+        showToast(`Nomor WA ${labelContext || "pemain"} tidak ditemukan di sheet PLAYERS.`, true);
+      }
 
-  const url = cleanPhone
-    ? `https://wa.me/${cleanPhone}?text=${encoded}`
-    : `https://wa.me/?text=${encoded}`;
+      const url = cleanPhone
+        ? `https://wa.me/${cleanPhone}?text=${encoded}`
+        : `https://wa.me/?text=${encoded}`;
 
-  window.open(url, "_blank", "noopener,noreferrer");
-}
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
 
-function sendMatchReminderWa(matchObj, targetSide) {
-  const isP1 = targetSide === "P1";
-  const playerId = isP1
-    ? (matchObj.player1Id || matchObj.player1_id || matchObj.idPlayer1 || "")
-    : (matchObj.player2Id || matchObj.player2_id || matchObj.idPlayer2 || "");
-  const playerName = isP1 ? matchObj.player1 : matchObj.player2;
-  const clubName = isP1 ? matchObj.klub1 : matchObj.klub2;
-  const oppName = isP1 ? matchObj.player2 : matchObj.player1;
-  const oppClub = isP1 ? matchObj.klub2 : matchObj.klub1;
+    function sendMatchReminderWa(matchObj, targetSide) {
+      const isP1 = targetSide === "P1";
+      const playerId = isP1
+        ? (matchObj.player1Id || matchObj.player1_id || matchObj.idPlayer1 || "")
+        : (matchObj.player2Id || matchObj.player2_id || matchObj.idPlayer2 || "");
+      const playerName = isP1 ? matchObj.player1 : matchObj.player2;
+      const clubName = isP1 ? matchObj.klub1 : matchObj.klub2;
+      const oppName = isP1 ? matchObj.player2 : matchObj.player1;
+      const oppClub = isP1 ? matchObj.klub2 : matchObj.klub1;
 
-  const phone = getPlayerPhoneById(playerId, playerName, clubName);
-  const evtName = tournamentState.config.tournamentName || "eFootball Championship";
+      const phone = getWaNumberByPlayerId(playerId, playerName, clubName);
+      const evtName = tournamentState.config.tournamentName || "eFootball Championship";
 
-  const msg = [
-    `*[REMINDER JADWAL 1x24 JAM - ${evtName}]*`,
-    `Halo *${playerName}* (${clubName}),`,
-    `Match *${matchObj.matchId}* (Grup ${matchObj.grup}) melawan *${oppName}* (${oppClub}) memiliki batas waktu pelaksanaan *1x24 jam*.`,
-    `Mohon segera koordinasi jadwal tanding & room. Jika tidak merespon atau tidak bermain melewati batas 1x24 jam, Admin akan mengambil keputusan skor.`
-  ].join("\n");
+      const msg = [
+        `*[REMINDER JADWAL 1x24 JAM - ${evtName}]*`,
+        `Halo *${playerName}* (${clubName}),`,
+        `Match *${matchObj.matchId}* (Grup ${matchObj.grup}) melawan *${oppName}* (${oppClub}) memiliki batas waktu pelaksanaan *1x24 jam*.`,
+        `Mohon segera koordinasi jadwal tanding & room. Jika tidak merespon atau tidak bermain melewati batas 1x24 jam, Admin akan mengambil keputusan skor.`
+      ].join("\n");
 
-  openWaChat(phone, msg, playerId || playerName);
-}
+      openWaChat(phone, msg, playerId || playerName);
+    }
 
-function chatWithOpponentWa(matchObj, fromSide) {
-  const isFromP1 = fromSide === "P1";
-  const senderName = isFromP1 ? matchObj.player1 : matchObj.player2;
-  const senderClub = isFromP1 ? matchObj.klub1 : matchObj.klub2;
-  const oppId = isFromP1
-    ? (matchObj.player2Id || matchObj.player2_id || matchObj.idPlayer2 || "")
-    : (matchObj.player1Id || matchObj.player1_id || matchObj.idPlayer1 || "");
-  const oppName = isFromP1 ? matchObj.player2 : matchObj.player1;
-  const oppClub = isFromP1 ? matchObj.klub2 : matchObj.klub1;
+    function chatWithOpponentWa(matchObj, fromSide) {
+      const isFromP1 = fromSide === "P1";
+      const senderName = isFromP1 ? matchObj.player1 : matchObj.player2;
+      const senderClub = isFromP1 ? matchObj.klub1 : matchObj.klub2;
+      const oppId = isFromP1
+        ? (matchObj.player2Id || matchObj.player2_id || matchObj.idPlayer2 || "")
+        : (matchObj.player1Id || matchObj.player1_id || matchObj.idPlayer1 || "");
+      const oppName = isFromP1 ? matchObj.player2 : matchObj.player1;
+      const oppClub = isFromP1 ? matchObj.klub2 : matchObj.klub1;
 
-  const oppPhone = getPlayerPhoneById(oppId, oppName, oppClub);
-  const evtName = tournamentState.config.tournamentName || "eFootball Championship";
+      const oppPhone = getWaNumberByPlayerId(oppId, oppName, oppClub);
+      const evtName = tournamentState.config.tournamentName || "eFootball Championship";
 
-  const msg = `Halo *${oppName}* (${oppClub}), saya *${senderName}* (${senderClub}) lawan tanding kamu di *${evtName}* [Match ${matchObj.matchId} - Grup ${matchObj.grup}]. Yuk koordinasi jadwal main & room!`;
-  openWaChat(oppPhone, msg, oppId || oppName);
-}
-
+      const msg = `Halo *${oppName}* (${oppClub}), saya *${senderName}* (${senderClub}) lawan tanding kamu di *${evtName}* [Match ${matchObj.matchId} - Grup ${matchObj.grup}]. Yuk koordinasi jadwal main & room!`;
+      openWaChat(oppPhone, msg, oppId || oppName);
+    }
 
     // ==================== TANGGAL & REKAP HASIL PER TANGGAL ====================
     function extractMatchDateKey(matchObj) {
@@ -1267,7 +1264,6 @@ function chatWithOpponentWa(matchObj, fromSide) {
         const matchIso = String(rawDate).match(/\d{4}-\d{2}-\d{2}/);
         if (matchIso) return matchIso[0];
       }
-      // Fallback ke tanggal hari ini jika jadwal belum memiliki kolom tanggal spesifik
       return new Date().toISOString().slice(0, 10);
     }
 
@@ -1395,7 +1391,7 @@ function chatWithOpponentWa(matchObj, fromSide) {
         <div class="ef-card-3d rounded-xl p-4 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between text-xs mb-2">
-              <span class="font-display font-bold text-yellow-300">#${String(idx + 1).padStart(2, "0")}</span>
+              <span class="font-display font-bold text-yellow-300">#${String(idx + 1).padStart(2, "0")} (${escapeHtml(p.playerId || "")})</span>
               <span class="px-2 py-0.5 rounded bg-white/10 text-cyan-300 font-semibold">
                 ${p.grup ? "GRUP " + p.grup : "WAITING DRAW"}
               </span>
