@@ -152,6 +152,11 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
+  <!-- Audio BGM opsional jika file ./bgm_stadium.mp3 tersedia di repo -->
+  <audio id="bgmAudioEl" loop preload="none">
+    <source src="./bgm_stadium.mp3" type="audio/mpeg" />
+  </audio>
+
   <!-- ==================== INTRO TEASER HIGHLIGHT LEGEND (15s) ==================== -->
   <div id="teaserOverlay" aria-modal="true" role="dialog">
     <div class="teaser-layout relative z-10">
@@ -252,7 +257,18 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <!-- Kontrol BGM & Aksi Utama -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-500/10 border border-cyan-400/30">
+          <button type="button" id="btnBgmToggle" onclick="toggleBackgroundMusic()"
+            class="text-xs font-bold text-cyan-200 hover:text-white">
+            BGM: OFF
+          </button>
+          <input id="bgmVolumeRange" type="range" min="0" max="1" step="0.05" value="0.35"
+            oninput="updateBgmVolume(this.value)" title="Volume BGM"
+            class="w-14 accent-cyan-400 cursor-pointer" />
+        </div>
+
         <button type="button" onclick="replayTeaser()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-yellow-300/15 text-yellow-200 hover:bg-yellow-300/25 border border-yellow-300/35">
           Teaser
         </button>
@@ -269,6 +285,9 @@
       <button type="button" data-tab="lobby" onclick="switchTab('lobby')" class="tab-btn px-4 py-1.5 rounded-lg bg-yellow-300 text-slate-950 font-bold whitespace-nowrap">
         Lobby &amp; Daftar
       </button>
+      <button type="button" data-tab="rules" onclick="switchTab('rules')" class="tab-btn px-4 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-amber-300 font-bold whitespace-nowrap border border-amber-400/30">
+        Rules Of Game
+      </button>
       <button type="button" data-tab="live" onclick="switchTab('live')" class="tab-btn px-4 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-pink-300 font-bold whitespace-nowrap border border-pink-500/30">
         Live Match VIP
       </button>
@@ -284,7 +303,6 @@
     </nav>
   </header>
 
-  <!-- PERBAIKAN: z-[100] agar Toast selalu tampil di atas Modal (z-50) -->
   <div id="toastBox" class="fixed bottom-5 right-5 z-[100] hidden max-w-sm">
     <div id="toastInner" class="px-4 py-3 rounded-xl shadow-2xl border text-sm font-medium"></div>
   </div>
@@ -389,6 +407,56 @@
       </div>
     </section>
 
+    <!-- TAB BARU: RULES OF GAME -->
+    <section id="tab-rules" class="tab-content hidden space-y-6">
+      <div class="ef-glass rounded-2xl p-6 space-y-5">
+        <div class="border-b border-white/10 pb-3">
+          <span class="px-2.5 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/40 text-xs font-bold uppercase">
+            OFFICIAL TOURNAMENT REGULATIONS
+          </span>
+          <h2 id="rulesTitleHeading" class="font-display text-2xl sm:text-3xl font-bold uppercase text-yellow-300 mt-1">
+            Rules Of Game
+          </h2>
+          <p id="rulesDynamicMeta" class="text-xs text-slate-300 mt-1">
+            Memuat konfigurasi aturan turnamen aktif...
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+          <div class="p-4 rounded-xl bg-slate-950/75 border border-white/10 space-y-2">
+            <h3 class="font-display text-lg font-bold uppercase text-cyan-300">1. Format &amp; Sistem Poin</h3>
+            <ul id="rulesFormatList" class="space-y-1.5 text-slate-200 list-disc list-inside"></ul>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-950/75 border border-rose-500/30 space-y-2">
+            <h3 class="font-display text-lg font-bold uppercase text-rose-300">2. Jadwal 1x24 Jam &amp; Keputusan Skor Admin</h3>
+            <ul class="space-y-1.5 text-slate-200 list-disc list-inside">
+              <li>Setiap match memiliki batas waktu koordinasi &amp; pelaksanaan <strong>1x24 jam</strong> sejak jadwal dirilis/diingatkan.</li>
+              <li>Kedua player wajib saling menghubungi via WhatsApp untuk menyepakati waktu tanding dan kode room.</li>
+              <li>Jika salah satu pemain <strong>tidak merespon atau tidak melakukan pertandingan</strong> melewati batas waktu 1x24 jam, <strong>Admin berhak mengambil keputusan skor</strong> (walkover / keputusan panitia).</li>
+              <li>Jika kedua pemain sama-sama tidak bermain tanpa konfirmasi, admin berhak menetapkan hasil sesuai kebijakan turnamen.</li>
+            </ul>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-950/75 border border-white/10 space-y-2">
+            <h3 class="font-display text-lg font-bold uppercase text-yellow-300">3. Fair Play &amp; Bukti Skor</h3>
+            <ul class="space-y-1.5 text-slate-200 list-disc list-inside">
+              <li>Nama klub dan nomor WhatsApp tidak boleh digandakan dalam event yang sama.</li>
+              <li>Wajib menyimpan screenshot hasil akhir pertandingan sebagai bukti jika terjadi sengketa skor.</li>
+            </ul>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-950/75 border border-white/10 space-y-2">
+            <h3 class="font-display text-lg font-bold uppercase text-pink-300">4. Live Match &amp; Dukungan Komunitas</h3>
+            <ul class="space-y-1.5 text-slate-200 list-disc list-inside">
+              <li>Siaran Live Match terpilih dapat diakses melalui tab <strong>Live Match VIP</strong>.</li>
+              <li>Dukungan donasi turnamen tersedia melalui kanal Saweria resmi panitia.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- TAB 2: LIVE MATCH & SAWERIA VIP GATE -->
     <section id="tab-live" class="tab-content hidden space-y-6">
       <div class="ef-glass rounded-2xl p-6 max-w-4xl mx-auto space-y-5">
@@ -442,19 +510,19 @@
     </section>
 
     <!-- TAB 4: JADWAL & HASIL -->
-    <section id="tab-matches" class="tab-content hidden space-y-5">
+    <section id="tab-matches" class="tab-content hidden space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="font-display text-2xl font-bold uppercase text-yellow-300">Jadwal &amp; Hasil Pertandingan Grup</h2>
-          <p class="text-xs text-slate-300">Pantau pertandingan yang akan dimainkan dan hasil yang sudah selesai.</p>
+          <h2 class="font-display text-2xl font-bold uppercase text-yellow-300">Jadwal &amp; Hasil Pertandingan</h2>
+          <p class="text-xs text-slate-300">Alert batas waktu 1x24 jam, komunikasi antar lawan, reminder WA player, &amp; rekap hasil per tanggal.</p>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="setMatchFilter('ALL')" id="filter-ALL" class="match-filter px-3 py-1.5 rounded-lg text-xs font-bold bg-yellow-300 text-slate-950">
             Semua
           </button>
           <button type="button" onclick="setMatchFilter('SCHEDULED')" id="filter-SCHEDULED" class="match-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20">
-            Akan Dimainkan
+            Akan Dimainkan (Alert 24h)
           </button>
           <button type="button" onclick="setMatchFilter('FINISHED')" id="filter-FINISHED" class="match-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20">
             Sudah Dimainkan
@@ -462,7 +530,31 @@
         </div>
       </div>
 
+      <!-- Banner Alert 1x24 Jam -->
+      <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-400/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+        <div class="text-amber-200">
+          <strong>ALERT JADWAL 1x24 JAM:</strong> Pastikan pertandingan selesai dalam 1x24 jam. Jika lawan tidak merespon/tanding, kirim reminder WA dan laporkan ke Admin untuk <strong>keputusan skor admin</strong>.
+        </div>
+        <span class="px-2.5 py-1 rounded bg-amber-400/20 text-amber-300 font-bold whitespace-nowrap">WINDOW: 24 JAM</span>
+      </div>
+
+      <!-- Daftar Jadwal / Pertandingan -->
       <div id="matchesList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <!-- Rekap Hasil Pertandingan Per Tanggal -->
+      <div class="pt-4 border-t border-white/10 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-display text-xl font-bold uppercase text-cyan-300">Hasil Pertandingan Per Tanggal</h3>
+            <p class="text-xs text-slate-400">Ringkasan pertandingan selesai yang dikelompokkan berdasarkan tanggal.</p>
+          </div>
+          <select id="resultDateFilter" onchange="renderResultsByDate()"
+            class="px-3 py-1.5 rounded-lg bg-slate-950 border border-white/15 text-xs text-yellow-300 font-semibold">
+            <option value="ALL">Semua Tanggal</option>
+          </select>
+        </div>
+        <div id="resultsByDateContainer" class="space-y-4"></div>
+      </div>
     </section>
 
     <!-- TAB 5: BAGAN GUGUR -->
@@ -514,7 +606,6 @@
         <button type="button" onclick="closeAdminModal()" class="text-slate-400 hover:text-white text-lg font-bold">&times;</button>
       </div>
 
-      <!-- Banner Status / Feedback langsung di dalam Modal -->
       <div id="adminStatusBanner" class="hidden px-4 py-2.5 rounded-xl text-xs font-semibold border"></div>
 
       <div class="space-y-2">
@@ -614,12 +705,16 @@
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-white/10 pt-4">
         <div class="space-y-2">
-          <div class="text-xs font-bold uppercase text-yellow-300">3. Input Skor Grup</div>
+          <div class="text-xs font-bold uppercase text-yellow-300">3. Input Skor Grup (Termasuk Keputusan Admin)</div>
           <select id="adminGroupMatchSelect" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs"></select>
           <div class="grid grid-cols-2 gap-2">
             <input id="adminGroupScore1" type="number" min="0" placeholder="Skor 1" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs" />
             <input id="adminGroupScore2" type="number" min="0" placeholder="Skor 2" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs" />
           </div>
+          <label class="flex items-center gap-2 text-[11px] text-amber-200 cursor-pointer">
+            <input id="adminGroupDecisionFlag" type="checkbox" class="rounded accent-yellow-300" />
+            <span>Tandai sebagai Keputusan Admin (No-Show / Lewat 1x24 Jam)</span>
+          </label>
           <button type="button" onclick="submitGroupScore(this)" class="admin-action-btn w-full py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold uppercase">
             Simpan Skor Grup
           </button>
@@ -701,6 +796,98 @@
     };
 
     let currentMatchFilter = "ALL";
+    let adminDecisionMatchIds = JSON.parse(localStorage.getItem("ef_admin_decision_matches") || "[]");
+
+    // ==================== BACKGROUND MUSIC (MP3 + WEB AUDIO SYNTH FALLBACK) ====================
+    let bgmPlaying = false;
+    let bgmAudioCtx = null;
+    let bgmGainNode = null;
+    let bgmLoopTimer = null;
+
+    function startSynthBgm() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!bgmAudioCtx) {
+        bgmAudioCtx = new AudioCtx();
+        bgmGainNode = bgmAudioCtx.createGain();
+        bgmGainNode.gain.value = Number(document.getElementById("bgmVolumeRange").value || 0.35) * 0.14;
+        bgmGainNode.connect(bgmAudioCtx.destination);
+      }
+      if (bgmAudioCtx.state === "suspended") {
+        bgmAudioCtx.resume();
+      }
+
+      // Arpeggio synth stadium bernuansa energik
+      const notes = [220.0, 277.18, 329.63, 440.0, 329.63, 277.18, 246.94, 369.99];
+      let step = 0;
+
+      const playStep = () => {
+        if (!bgmPlaying || !bgmAudioCtx || !bgmGainNode) return;
+        const now = bgmAudioCtx.currentTime;
+        const osc = bgmAudioCtx.createOscillator();
+        const env = bgmAudioCtx.createGain();
+
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(notes[step % notes.length], now);
+
+        env.gain.setValueAtTime(0.001, now);
+        env.gain.exponentialRampToValueAtTime(0.45, now + 0.03);
+        env.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+
+        osc.connect(env);
+        env.connect(bgmGainNode);
+
+        osc.start(now);
+        osc.stop(now + 0.3);
+        step++;
+      };
+
+      playStep();
+      clearInterval(bgmLoopTimer);
+      bgmLoopTimer = setInterval(playStep, 300);
+    }
+
+    function stopSynthBgm() {
+      clearInterval(bgmLoopTimer);
+      bgmLoopTimer = null;
+    }
+
+    function toggleBackgroundMusic() {
+      const btn = document.getElementById("btnBgmToggle");
+      const audioEl = document.getElementById("bgmAudioEl");
+      const vol = Number(document.getElementById("bgmVolumeRange").value || 0.35);
+
+      if (!bgmPlaying) {
+        bgmPlaying = true;
+        audioEl.volume = vol;
+        audioEl.play().then(() => {
+          btn.textContent = "BGM: ON";
+          showToast("Background Music aktif!");
+        }).catch(() => {
+          // Jika file bgm_stadium.mp3 belum ada, jalankan synth BGM bawaan
+          startSynthBgm();
+          btn.textContent = "BGM: ON";
+          showToast("Background Music (Synth Arena) aktif!");
+        });
+      } else {
+        bgmPlaying = false;
+        audioEl.pause();
+        stopSynthBgm();
+        btn.textContent = "BGM: OFF";
+        showToast("Background Music dimatikan.");
+      }
+    }
+
+    function updateBgmVolume(val) {
+      const num = Number(val);
+      const audioEl = document.getElementById("bgmAudioEl");
+      if (audioEl) audioEl.volume = num;
+      if (bgmGainNode && bgmAudioCtx) {
+        bgmGainNode.gain.setTargetAtTime(num * 0.14, bgmAudioCtx.currentTime, 0.04);
+      }
+    }
+
+    // ==================== TEASER ====================
     const TEASER_DURATION_MS = 15000;
     const LEGEND_SCENES = [
       {
@@ -826,7 +1013,6 @@
       clearTimeout(window.toastTimer);
       window.toastTimer = setTimeout(() => box.classList.add("hidden"), 4500);
 
-      // Tampilkan juga pesan di dalam Modal Admin bila sedang terbuka
       const adminModal = document.getElementById("adminModal");
       const banner = document.getElementById("adminStatusBanner");
       if (adminModal && !adminModal.classList.contains("hidden") && banner) {
@@ -964,6 +1150,115 @@
       }
     }
 
+    // ==================== KOMUNIKASI ANTAR LAWAN & REMINDER WA ====================
+    function normalizeWaNumber(raw) {
+      let digits = String(raw || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("0")) digits = "62" + digits.slice(1);
+      return digits;
+    }
+
+    function getPlayerPhoneByName(playerName) {
+      const target = String(playerName || "").trim().toLowerCase();
+      if (!target) return "";
+      const found = (tournamentState.players || []).find(p =>
+        String(p.namaPlayer || "").trim().toLowerCase() === target
+      );
+      return found ? normalizeWaNumber(found.noWa) : "";
+    }
+
+    function openWaChat(phone, messageText) {
+      const cleanPhone = normalizeWaNumber(phone);
+      const encoded = encodeURIComponent(messageText);
+      const url = cleanPhone
+        ? `https://wa.me/${cleanPhone}?text=${encoded}`
+        : `https://wa.me/?text=${encoded}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function sendMatchReminderWa(matchObj, targetSide) {
+      const isP1 = targetSide === "P1";
+      const playerName = isP1 ? matchObj.player1 : matchObj.player2;
+      const clubName = isP1 ? matchObj.klub1 : matchObj.klub2;
+      const oppName = isP1 ? matchObj.player2 : matchObj.player1;
+      const oppClub = isP1 ? matchObj.klub2 : matchObj.klub1;
+      const phone = getPlayerPhoneByName(playerName);
+      const evtName = tournamentState.config.tournamentName || "eFootball Championship";
+
+      const msg = [
+        `*[REMINDER JADWAL 1x24 JAM - ${evtName}]*`,
+        `Halo *${playerName}* (${clubName}),`,
+        `Match *${matchObj.matchId}* (Grup ${matchObj.grup}) melawan *${oppName}* (${oppClub}) memiliki batas waktu pelaksanaan *1x24 jam*.`,
+        `Mohon segera koordinasi jadwal tanding & room. Jika tidak merespon atau tidak bermain melewati batas 1x24 jam, Admin akan mengambil keputusan skor.`
+      ].join("\n");
+
+      openWaChat(phone, msg);
+    }
+
+    function chatWithOpponentWa(matchObj, fromSide) {
+      const isFromP1 = fromSide === "P1";
+      const senderName = isFromP1 ? matchObj.player1 : matchObj.player2;
+      const senderClub = isFromP1 ? matchObj.klub1 : matchObj.klub2;
+      const oppName = isFromP1 ? matchObj.player2 : matchObj.player1;
+      const oppClub = isFromP1 ? matchObj.klub2 : matchObj.klub1;
+      const oppPhone = getPlayerPhoneByName(oppName);
+      const evtName = tournamentState.config.tournamentName || "eFootball Championship";
+
+      const msg = `Halo *${oppName}* (${oppClub}), saya *${senderName}* (${senderClub}) lawan tanding kamu di *${evtName}* [Match ${matchObj.matchId} - Grup ${matchObj.grup}]. Yuk koordinasi jadwal main & room!`;
+      openWaChat(oppPhone, msg);
+    }
+
+    // ==================== TANGGAL & REKAP HASIL PER TANGGAL ====================
+    function extractMatchDateKey(matchObj) {
+      const rawDate = matchObj.jadwalMain || matchObj.tanggal || matchObj.updatedAt || "";
+      if (rawDate) {
+        const parsed = new Date(rawDate);
+        if (!Number.isNaN(parsed.getTime())) {
+          return parsed.toISOString().slice(0, 10);
+        }
+        const matchIso = String(rawDate).match(/\d{4}-\d{2}-\d{2}/);
+        if (matchIso) return matchIso[0];
+      }
+      // Fallback ke tanggal hari ini jika jadwal belum memiliki kolom tanggal spesifik
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function formatDisplayDate(dateKey) {
+      const parts = String(dateKey || "").split("-");
+      if (parts.length === 3) {
+        const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        if (!Number.isNaN(dt.getTime())) {
+          return dt.toLocaleDateString("id-ID", {
+            weekday: "long",
+            day: "2-digit",
+            month: "long",
+            year: "numeric"
+          });
+        }
+      }
+      return dateKey;
+    }
+
+    function renderRulesTab() {
+      const cfg = tournamentState.config;
+      document.getElementById("rulesTitleHeading").textContent = `Rules Of Game — ${cfg.tournamentName}`;
+      document.getElementById("rulesDynamicMeta").textContent =
+        `Penyelenggara: ${cfg.organizer} • Status Daftar: ${cfg.statusPendaftaran} • Fase: ${cfg.faseTurnamen}`;
+
+      const formatItems = cfg.groupCount === 0
+        ? [
+            `Format turnamen: <strong>Langsung Knockout</strong> (Max ${cfg.maxPlayer} Player).`,
+            `Sistem gugur langsung sampai babak final.`
+          ]
+        : [
+            `Kuota maksimal: <strong>${cfg.maxPlayer} Player</strong> dibagi menjadi <strong>${cfg.groupCount} Grup</strong>.`,
+            `Peserta lolos fase grup: <strong>Top ${cfg.advancePerGroup}</strong> per grup dengan sistem <strong>${cfg.legs} Leg</strong>.`,
+            `Sistem poin: Menang = <strong>${cfg.ptsWin} pts</strong>, Seri = <strong>${cfg.ptsDraw} pts</strong>, Kalah = <strong>${cfg.ptsLoss} pts</strong>.`
+          ];
+
+      document.getElementById("rulesFormatList").innerHTML = formatItems.map(li => `<li>${li}</li>`).join("");
+    }
+
     function renderAll() {
       const cfg = tournamentState.config;
 
@@ -1000,6 +1295,7 @@
         btnReg.disabled = true;
       }
 
+      renderRulesTab();
       renderLiveSection();
       renderPlayersGrid();
       renderStandings();
@@ -1152,34 +1448,136 @@
 
       if (!filtered.length) {
         list.innerHTML = `<div class="col-span-full ef-glass rounded-xl p-6 text-center text-sm text-slate-400">Belum ada jadwal pertandingan grup.</div>`;
+      } else {
+        list.innerHTML = filtered.map((m, idx) => {
+          const isDone = m.status === "FINISHED";
+          const s1 = m.skor1 !== null ? m.skor1 : "-";
+          const s2 = m.skor2 !== null ? m.skor2 : "-";
+          const isAdminDecided = adminDecisionMatchIds.includes(`${tournamentState.config.eventId}:${m.matchId}`);
+          const dateKey = extractMatchDateKey(m);
+
+          window.__matchCache = window.__matchCache || {};
+          const cacheKey = `m_${idx}_${m.matchId}`;
+          window.__matchCache[cacheKey] = m;
+
+          return `
+            <div class="ef-glass rounded-xl p-4 flex flex-col gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <span class="font-bold text-cyan-300">${escapeHtml(m.matchId)} &bull; GRUP ${escapeHtml(m.grup)} (LEG ${m.leg})</span>
+                <div class="flex items-center gap-1.5">
+                  ${!isDone ? `<span class="px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/40 font-bold">ALERT 1x24 JAM</span>` : ""}
+                  ${isAdminDecided ? `<span class="px-2 py-0.5 rounded bg-purple-500/25 text-purple-200 border border-purple-400/40 font-bold">KEPUTUSAN ADMIN</span>` : ""}
+                  <span class="px-2 py-0.5 rounded font-bold ${isDone ? "bg-emerald-500/20 text-emerald-300" : "bg-sky-500/20 text-sky-300"}">
+                    ${isDone ? "SELESAI" : "AKAN MAIN"}
+                  </span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-7 items-center gap-2 text-sm">
+                <div class="col-span-3 text-right">
+                  <div class="font-bold text-white truncate">${escapeHtml(m.klub1)}</div>
+                  <div class="text-[11px] text-slate-400 truncate">${escapeHtml(m.player1)}</div>
+                </div>
+                <div class="col-span-1 text-center font-display font-bold text-lg px-2 py-1 rounded bg-slate-950 border border-white/15 text-yellow-300">
+                  ${s1} : ${s2}
+                </div>
+                <div class="col-span-3 text-left">
+                  <div class="font-bold text-white truncate">${escapeHtml(m.klub2)}</div>
+                  <div class="text-[11px] text-slate-400 truncate">${escapeHtml(m.player2)}</div>
+                </div>
+              </div>
+
+              <div class="text-[11px] text-slate-400 flex items-center justify-between border-t border-white/10 pt-2">
+                <span>Tanggal: <strong class="text-slate-200">${escapeHtml(formatDisplayDate(dateKey))}</strong></span>
+                <span class="text-amber-300/90">No-Show &gt; 24j = Skor Admin</span>
+              </div>
+
+              <!-- Komunikasi Antar Lawan & Reminder WA -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px]">
+                <button type="button" onclick="chatWithOpponentWa(window.__matchCache['${cacheKey}'], 'P1')"
+                  class="py-1.5 px-2 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/30 font-semibold truncate">
+                  Chat P2 (${escapeHtml(m.player2)})
+                </button>
+                <button type="button" onclick="chatWithOpponentWa(window.__matchCache['${cacheKey}'], 'P2')"
+                  class="py-1.5 px-2 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/30 font-semibold truncate">
+                  Chat P1 (${escapeHtml(m.player1)})
+                </button>
+                <button type="button" onclick="sendMatchReminderWa(window.__matchCache['${cacheKey}'], 'P1')"
+                  class="py-1.5 px-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/30 font-semibold truncate">
+                  WA P1 (24h)
+                </button>
+                <button type="button" onclick="sendMatchReminderWa(window.__matchCache['${cacheKey}'], 'P2')"
+                  class="py-1.5 px-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/30 font-semibold truncate">
+                  WA P2 (24h)
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      renderResultsByDate();
+    }
+
+    function renderResultsByDate() {
+      const container = document.getElementById("resultsByDateContainer");
+      const dateSelect = document.getElementById("resultDateFilter");
+      if (!container || !dateSelect) return;
+
+      const finishedMatches = (tournamentState.groupMatches || []).filter(m => m.status === "FINISHED");
+      const grouped = {};
+
+      finishedMatches.forEach(m => {
+        const key = extractMatchDateKey(m);
+        if (!grouped[key]) grouped[key] = [];
+        grouped[key].push(m);
+      });
+
+      const sortedDates = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
+      const prevSelected = dateSelect.value || "ALL";
+
+      dateSelect.innerHTML = `<option value="ALL">Semua Tanggal (${finishedMatches.length} Hasil)</option>` +
+        sortedDates.map(d => `<option value="${d}">${escapeHtml(formatDisplayDate(d))} (${grouped[d].length})</option>`).join("");
+
+      if (sortedDates.includes(prevSelected) || prevSelected === "ALL") {
+        dateSelect.value = prevSelected;
+      }
+
+      const activeFilterDate = dateSelect.value;
+      const datesToShow = activeFilterDate === "ALL" ? sortedDates : sortedDates.filter(d => d === activeFilterDate);
+
+      if (!datesToShow.length) {
+        container.innerHTML = `<div class="ef-glass rounded-xl p-5 text-center text-xs text-slate-400">Belum ada pertandingan yang berstatus SELESAI (FINISHED).</div>`;
         return;
       }
 
-      list.innerHTML = filtered.map(m => {
-        const isDone = m.status === "FINISHED";
-        const s1 = m.skor1 !== null ? m.skor1 : "-";
-        const s2 = m.skor2 !== null ? m.skor2 : "-";
+      container.innerHTML = datesToShow.map(dateKey => {
+        const items = grouped[dateKey];
+        const rowsHtml = items.map(m => {
+          const isAdminDecided = adminDecisionMatchIds.includes(`${tournamentState.config.eventId}:${m.matchId}`);
+          return `
+            <div class="p-3 rounded-xl bg-slate-950/75 border border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="font-semibold text-cyan-300">${escapeHtml(m.matchId)} • Grup ${escapeHtml(m.grup)}</div>
+              <div class="font-bold text-white">
+                ${escapeHtml(m.klub1)} <span class="text-yellow-300 mx-1">${m.skor1 ?? 0} : ${m.skor2 ?? 0}</span> ${escapeHtml(m.klub2)}
+              </div>
+              <div>
+                ${isAdminDecided
+                  ? `<span class="px-2 py-0.5 rounded bg-purple-500/25 text-purple-200 text-[10px] font-bold">KEPUTUSAN ADMIN</span>`
+                  : `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">FINAL</span>`
+                }
+              </div>
+            </div>
+          `;
+        }).join("");
+
         return `
-          <div class="ef-glass rounded-xl p-4 flex flex-col gap-2">
-            <div class="flex items-center justify-between text-[11px]">
-              <span class="font-bold text-cyan-300">${escapeHtml(m.matchId)} &bull; GRUP ${escapeHtml(m.grup)} (LEG ${m.leg})</span>
-              <span class="px-2 py-0.5 rounded font-bold ${isDone ? "bg-emerald-500/20 text-emerald-300" : "bg-amber-400/20 text-amber-300"}">
-                ${isDone ? "SELESAI" : "AKAN MAIN"}
-              </span>
+          <div class="ef-glass rounded-xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2">
+              <h4 class="font-display text-base font-bold uppercase text-yellow-300">${escapeHtml(formatDisplayDate(dateKey))}</h4>
+              <span class="text-[11px] text-slate-400">${items.length} Pertandingan</span>
             </div>
-            <div class="grid grid-cols-7 items-center gap-2 text-sm">
-              <div class="col-span-3 text-right">
-                <div class="font-bold text-white truncate">${escapeHtml(m.klub1)}</div>
-                <div class="text-[11px] text-slate-400 truncate">${escapeHtml(m.player1)}</div>
-              </div>
-              <div class="col-span-1 text-center font-display font-bold text-lg px-2 py-1 rounded bg-slate-950 border border-white/15 text-yellow-300">
-                ${s1} : ${s2}
-              </div>
-              <div class="col-span-3 text-left">
-                <div class="font-bold text-white truncate">${escapeHtml(m.klub2)}</div>
-                <div class="text-[11px] text-slate-400 truncate">${escapeHtml(m.player2)}</div>
-              </div>
-            </div>
+            <div class="space-y-2">${rowsHtml}</div>
           </div>
         `;
       }).join("");
@@ -1287,7 +1685,7 @@
       const grpSel = document.getElementById("adminGroupMatchSelect");
       grpSel.innerHTML = tournamentState.groupMatches.length
         ? tournamentState.groupMatches.map(m =>
-            `<option value="${m.rowIndex}">${m.matchId} (${m.klub1} vs ${m.klub2}) [${m.status}]</option>`
+            `<option value="${m.rowIndex}" data-match-id="${escapeHtml(m.matchId)}">${m.matchId} (${m.klub1} vs ${m.klub2}) [${m.status}]</option>`
           ).join("")
         : `<option value="">-- Belum ada jadwal grup --</option>`;
 
@@ -1360,7 +1758,12 @@
     }
 
     async function submitGroupScore(btnEl) {
-      const rowIndex = Number(document.getElementById("adminGroupMatchSelect").value);
+      const selEl = document.getElementById("adminGroupMatchSelect");
+      const rowIndex = Number(selEl.value);
+      const selectedOpt = selEl.options[selEl.selectedIndex];
+      const matchId = selectedOpt ? selectedOpt.dataset.matchId : "";
+      const isDecision = document.getElementById("adminGroupDecisionFlag").checked;
+
       const raw1 = document.getElementById("adminGroupScore1").value.trim();
       const raw2 = document.getElementById("adminGroupScore2").value.trim();
       if (!rowIndex) {
@@ -1371,7 +1774,15 @@
         showToast("Isi kedua angka skor grup terlebih dahulu.", true);
         return;
       }
+
+      const key = `${tournamentState.config.eventId}:${matchId}`;
+      if (isDecision && matchId && !adminDecisionMatchIds.includes(key)) {
+        adminDecisionMatchIds.push(key);
+        localStorage.setItem("ef_admin_decision_matches", JSON.stringify(adminDecisionMatchIds));
+      }
+
       await adminAction("update_group_score", { rowIndex, skor1: Number(raw1), skor2: Number(raw2) }, btnEl);
+      document.getElementById("adminGroupDecisionFlag").checked = false;
     }
 
     async function submitKnockoutScore(btnEl) {
