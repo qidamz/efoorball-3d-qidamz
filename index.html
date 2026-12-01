@@ -305,6 +305,9 @@
       <button type="button" data-tab="knockout" onclick="switchTab('knockout')" class="tab-btn px-4 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-200 whitespace-nowrap">
         Bagan Gugur
       </button>
+      <button type="button" data-tab="contacts" onclick="switchTab('contacts')" class="tab-btn px-4 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-emerald-300 font-bold whitespace-nowrap border border-emerald-400/30">
+        Contact Players
+      </button>
     </nav>
   </header>
 
@@ -390,6 +393,24 @@
                 <label class="block text-xs font-semibold uppercase text-slate-300 mb-1">Model Karakter 3D</label>
                 <select id="inpAvatar3d" onchange="updatePreviewModel()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-white/15 focus:border-yellow-300 focus:outline-none text-sm">
                   <option value="efootball_player_3d.glb">Cyber Striker 3D (Default)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label class="block text-xs font-semibold uppercase text-slate-300">Logo Klub (Dari GitHub)</label>
+                <span id="logoCatalogStatus" class="text-[11px] text-cyan-300">Memuat daftar logo...</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-xl bg-slate-950 border border-white/15 flex items-center justify-center overflow-hidden shrink-0">
+                  <img id="logoPreviewImg" src="" alt="Preview Logo" class="hidden w-10 h-10 object-contain"
+                    onerror="this.classList.add('hidden'); document.getElementById('logoPreviewPlaceholder').classList.remove('hidden');" />
+                  <span id="logoPreviewPlaceholder" class="text-[10px] text-slate-500 font-bold">LOGO</span>
+                </div>
+                <select id="inpLogoKlub" onchange="updateLogoPreview()"
+                  class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-white/15 focus:border-yellow-300 focus:outline-none text-sm">
+                  <option value="">-- Pilih Logo Klub --</option>
                 </select>
               </div>
             </div>
@@ -520,7 +541,7 @@
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
             <h2 class="font-display text-2xl font-bold uppercase text-yellow-300">Jadwal &amp; Hasil Pertandingan</h2>
-            <p class="text-xs text-slate-300">Dalam 1 grup (pemain 1, 2, 3, 4) maksimal 1x main/hari • Tersimpan otomatis &amp; update realtime.</p>
+            <p class="text-xs text-slate-300">Dalam 1 grup (pemain 1, 2, 3, 4) maksimal 1x main/hari &bull; Tersimpan otomatis &amp; update realtime.</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -601,7 +622,7 @@
       <!-- Banner Alert 1x24 Jam -->
       <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-400/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
         <div class="text-amber-200">
-          <strong>ALERT JADWAL 1x24 JAM:</strong> Pastikan pertandingan selesai dalam 1x24 jam. Jika lawan tidak merespon/tanding, kirim reminder WA dan laporkan ke Admin untuk <strong>keputusan skor admin</strong>.
+          <strong>ALERT JADWAL 1x24 JAM:</strong> Pastikan pertandingan selesai dalam 1x24 jam. Jika lawan tidak merespon/tanding, laporkan ke Admin untuk <strong>keputusan skor admin</strong>.
         </div>
         <span class="px-2.5 py-1 rounded bg-amber-400/20 text-amber-300 font-bold whitespace-nowrap">WINDOW: 24 JAM</span>
       </div>
@@ -632,6 +653,21 @@
         <p class="text-xs text-slate-300">Babak gugur otomatis menyesuaikan jumlah peserta lolos dari fase grup atau drawing langsung.</p>
       </div>
       <div id="knockoutGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- TAB BARU: CONTACT PLAYERS -->
+    <section id="tab-contacts" class="tab-content hidden space-y-6">
+      <div class="ef-glass rounded-2xl p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3">
+          <div>
+            <h2 class="font-display text-2xl font-bold uppercase text-emerald-300">Contact Players</h2>
+            <p class="text-xs text-slate-300">Daftar Nama Player (Kolom D) dan Nomor WA (Kolom E) dari sheet PLAYERS.</p>
+          </div>
+          <input id="contactSearchInput" type="text" oninput="renderContactsTab()" placeholder="Cari nama player atau no WA..."
+            class="w-full sm:w-64 px-3.5 py-2 rounded-xl bg-slate-950/85 border border-white/15 focus:border-emerald-400 focus:outline-none text-xs text-white" />
+        </div>
+        <div id="contactsListContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
     </section>
   </main>
 
@@ -869,7 +905,6 @@
     let realtimeInterval = null;
     let isSyncingNow = false;
 
-    // ==================== PERSISTENSI HARI & TANGGAL PER MATCH ====================
     const SCHEDULE_STORAGE_PREFIX = "ef_saved_match_schedules_v1_";
 
     function getScheduleStorageKey(eventId) {
@@ -917,7 +952,6 @@
         const savedTime = Number(saved.savedAt || 0);
         const serverTime = m.updatedAt ? new Date(m.updatedAt).getTime() : 0;
 
-        // Prioritaskan jadwal tersimpan jika server belum punya jadwal atau jadwal lokal lebih baru
         if (!hasServerSchedule || savedTime >= serverTime) {
           return {
             ...m,
@@ -930,7 +964,6 @@
       });
     }
 
-    // ==================== BACKGROUND MUSIC (MP3 + WEB AUDIO SYNTH FALLBACK) ====================
     let bgmPlaying = false;
     let bgmAudioCtx = null;
     let bgmGainNode = null;
@@ -1017,7 +1050,6 @@
       }
     }
 
-    // ==================== TEASER ====================
     const TEASER_DURATION_MS = 15000;
     const LEGEND_SCENES = [
       {
@@ -1231,6 +1263,7 @@
             renderStandings();
             renderGroupMatches();
             renderKnockout();
+            renderContactsTab();
           }
         }
         updateRealtimeBadge("LIVE SYNC: ON", true);
@@ -1326,10 +1359,12 @@
           noWa: document.getElementById("inpNoWa").value.trim(),
           namaKlub: document.getElementById("inpNamaKlub").value.trim(),
           playstyle: document.getElementById("inpPlaystyle").value,
-          avatar3d: document.getElementById("inpAvatar3d").value
+          avatar3d: document.getElementById("inpAvatar3d").value,
+          logoKlub: document.getElementById("inpLogoKlub").value
         };
         const result = await postAction("register", payload);
         document.getElementById("registerForm").reset();
+        updateLogoPreview();
         showToast(result.message || "Berhasil mendaftar!");
       } catch (err) {
         showToast(err.message, true);
@@ -1358,18 +1393,6 @@
       }
     }
 
-    // ==================== KOMUNIKASI ANTAR LAWAN & REMINDER WA ====================
-    function normalizeWaNumber(raw) {
-      let digits = String(raw ?? "").replace(/\D/g, "");
-      if (!digits) return "";
-      if (digits.startsWith("0")) {
-        digits = "62" + digits.slice(1);
-      } else if (digits.startsWith("8")) {
-        digits = "62" + digits;
-      }
-      return digits;
-    }
-
     function normalizeIdKey(val) {
       return String(val ?? "").trim().toUpperCase();
     }
@@ -1378,91 +1401,6 @@
       return String(val ?? "").trim().toLowerCase().replace(/\s+/g, " ");
     }
 
-    function getPlayerRecord({ playerId = "", playerName = "", clubName = "" } = {}) {
-      const players = tournamentState.players || [];
-      const targetId = normalizeIdKey(playerId);
-      const targetName = normalizeNameKey(playerName);
-      const targetClub = normalizeNameKey(clubName);
-
-      if (targetId) {
-        const byId = players.find(p => normalizeIdKey(p.playerId) === targetId);
-        if (byId) return byId;
-      }
-      if (targetName) {
-        const byName = players.find(p => normalizeNameKey(p.namaPlayer) === targetName);
-        if (byName) return byName;
-      }
-      if (targetClub) {
-        const byClub = players.find(p => normalizeNameKey(p.namaKlub) === targetClub);
-        if (byClub) return byClub;
-      }
-      return null;
-    }
-
-    function getPlayerPhoneById(playerId, fallbackName = "", fallbackClub = "") {
-      const rec = getPlayerRecord({ playerId, playerName: fallbackName, clubName: fallbackClub });
-      return rec ? normalizeWaNumber(rec.noWa) : "";
-    }
-
-    function openWaChat(phone, messageText, labelContext = "") {
-      const cleanPhone = normalizeWaNumber(phone);
-      const encoded = encodeURIComponent(messageText);
-
-      if (!cleanPhone) {
-        showToast(`Nomor WA ${labelContext || "pemain"} tidak ditemukan di sheet PLAYERS.`, true);
-      }
-
-      const url = cleanPhone
-        ? `https://wa.me/${cleanPhone}?text=${encoded}`
-        : `https://wa.me/?text=${encoded}`;
-
-      window.open(url, "_blank", "noopener,noreferrer");
-    }
-
-    function sendMatchReminderWa(matchObj, targetSide) {
-      const isP1 = targetSide === "P1";
-      const playerId = isP1
-        ? (matchObj.player1Id || matchObj.player1_id || matchObj.idPlayer1 || "")
-        : (matchObj.player2Id || matchObj.player2_id || matchObj.idPlayer2 || "");
-      const playerName = isP1 ? matchObj.player1 : matchObj.player2;
-      const clubName = isP1 ? matchObj.klub1 : matchObj.klub2;
-      const oppName = isP1 ? matchObj.player2 : matchObj.player1;
-      const oppClub = isP1 ? matchObj.klub2 : matchObj.klub1;
-
-      const phone = getPlayerPhoneById(playerId, playerName, clubName);
-      const evtName = tournamentState.config.tournamentName || "eFootball Championship";
-      const hariLabel = extractMatchDayLabel(matchObj);
-      const tglLabel = formatDisplayDate(extractMatchDateKey(matchObj));
-
-            const msg = [
-        `*[REMINDER JADWAL 1x24 JAM - ${evtName}]*`,
-        `Halo *${playerName}* (${clubName}),`,
-        `Match *${matchObj.matchId}* (Grup ${matchObj.grup}${hariLabel ? " • " + hariLabel : ""} • ${tglLabel}) melawan *${oppName}* (${oppClub}) memiliki batas waktu pelaksanaan *1x24 jam*.`,
-        `Mohon segera koordinasi jadwal tanding & room. Jika tidak merespon atau tidak bermain melewati batas 1x24 jam, Admin akan mengambil keputusan skor.`
-      ].join("\n");
-
-
-      openWaChat(phone, msg, playerId || playerName);
-    }
-
-    function chatWithOpponentWa(matchObj, fromSide) {
-      const isFromP1 = fromSide === "P1";
-      const senderName = isFromP1 ? matchObj.player1 : matchObj.player2;
-      const senderClub = isFromP1 ? matchObj.klub1 : matchObj.klub2;
-      const oppId = isFromP1
-        ? (matchObj.player2Id || matchObj.player2_id || matchObj.idPlayer2 || "")
-        : (matchObj.player1Id || matchObj.player1_id || matchObj.idPlayer1 || "");
-      const oppName = isFromP1 ? matchObj.player2 : matchObj.player1;
-      const oppClub = isFromP1 ? matchObj.klub2 : matchObj.klub1;
-
-      const oppPhone = getPlayerPhoneById(oppId, oppName, oppClub);
-      const evtName = tournamentState.config.tournamentName || "eFootball Championship";
-
-      const msg = `Halo *${oppName}* (${oppClub}), saya *${senderName}* (${senderClub}) lawan tanding kamu di *${evtName}* [Match ${matchObj.matchId} - Grup ${matchObj.grup}]. Yuk koordinasi jadwal main & room!`;
-      openWaChat(oppPhone, msg, oppId || oppName);
-    }
-
-    // ==================== HARI & TANGGAL GRUP (MAX 1X / HARI / PEMAIN DALAM 1 GRUP) ====================
     function getGroupPlayerKey(matchObj, side) {
       const idVal = side === "P1"
         ? (matchObj.player1Id || matchObj.player1_id || matchObj.idPlayer1 || "")
@@ -1768,6 +1706,7 @@
 
       populateMatchFilterOptions();
       renderRulesTab();
+      renderContactsTab();
       renderLiveSection();
       renderPlayersGrid();
       renderStandings();
@@ -1824,8 +1763,11 @@
                 ${p.grup ? "GRUP " + p.grup : "WAITING DRAW"}
               </span>
             </div>
-            <div class="font-display text-lg font-bold text-white truncate">${escapeHtml(p.namaKlub)}</div>
-            <div class="text-xs text-slate-300 truncate">Manager: ${escapeHtml(p.namaPlayer)}</div>
+            <div class="flex items-center gap-2.5">
+              ${p.logoKlub ? `<img src="./${escapeHtml(p.logoKlub)}" alt="${escapeHtml(p.namaKlub)}" class="w-8 h-8 rounded-lg object-contain bg-slate-950/80 border border-white/10 p-0.5 shrink-0" onerror="this.style.display='none';" />` : ""}
+              <div class="font-display text-lg font-bold text-white truncate">${escapeHtml(p.namaKlub)}</div>
+            </div>
+            <div class="text-xs text-slate-300 truncate mt-1">Manager: ${escapeHtml(p.namaPlayer)}</div>
           </div>
           <div class="mt-3 pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-pink-300 font-medium">
             <span>${escapeHtml(p.playstyle)}</span>
@@ -1999,27 +1941,7 @@
                 <span>
                   Tanggal: <strong class="text-cyan-200">${escapeHtml(formatDisplayDate(dateKey))}</strong>
                 </span>
-                <span class="text-amber-300/90">Max 1x/Hari/Grup • 24j = Skor Admin</span>
-              </div>
-
-              <!-- Komunikasi Antar Lawan & Reminder WA -->
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px]">
-                <button type="button" onclick="chatWithOpponentWa(window.__matchCache['${cacheKey}'], 'P1')"
-                  class="py-1.5 px-2 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/30 font-semibold truncate">
-                  Chat P2 (${escapeHtml(m.player2)})
-                </button>
-                <button type="button" onclick="chatWithOpponentWa(window.__matchCache['${cacheKey}'], 'P2')"
-                  class="py-1.5 px-2 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/30 font-semibold truncate">
-                  Chat P1 (${escapeHtml(m.player1)})
-                </button>
-                <button type="button" onclick="sendMatchReminderWa(window.__matchCache['${cacheKey}'], 'P1')"
-                  class="py-1.5 px-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/30 font-semibold truncate">
-                  WA P1 (24h)
-                </button>
-                <button type="button" onclick="sendMatchReminderWa(window.__matchCache['${cacheKey}'], 'P2')"
-                  class="py-1.5 px-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/30 font-semibold truncate">
-                  WA P2 (24h)
-                </button>
+                <span class="text-amber-300/90">Max 1x/Hari/Grup &bull; 24j = Skor Admin</span>
               </div>
             </div>
           `;
@@ -2069,8 +1991,8 @@
           return `
             <div class="p-3 rounded-xl bg-slate-950/75 border border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div class="font-semibold text-cyan-300">
-                ${escapeHtml(m.matchId)} • Grup ${escapeHtml(m.grup)}
-                ${dayLabel ? ` • <span class="text-yellow-300">${escapeHtml(dayLabel)}</span>` : ""}
+                ${escapeHtml(m.matchId)} &bull; Grup ${escapeHtml(m.grup)}
+                ${dayLabel ? ` &bull; <span class="text-yellow-300">${escapeHtml(dayLabel)}</span>` : ""}
               </div>
               <div class="font-bold text-white">
                 ${escapeHtml(m.klub1)} <span class="text-yellow-300 mx-1">${m.skor1 ?? 0} : ${m.skor2 ?? 0}</span> ${escapeHtml(m.klub2)}
@@ -2327,6 +2249,110 @@
         .replace(/"/g, "&quot;");
     }
 
+    // ==================== LOGO KLUB DARI GITHUB & CONTACT PLAYERS ====================
+    const GITHUB_LOGO_OWNER = "qidamz";
+    const GITHUB_LOGO_REPO = "efoorball-3d-qidamz";
+    const GITHUB_LOGO_DIR = "logos";
+
+    function updateLogoPreview() {
+      const sel = document.getElementById("inpLogoKlub");
+      const img = document.getElementById("logoPreviewImg");
+      const ph = document.getElementById("logoPreviewPlaceholder");
+      if (!sel || !img || !ph) return;
+      const val = String(sel.value || "").trim();
+      if (!val) {
+        img.classList.add("hidden");
+        img.removeAttribute("src");
+        ph.classList.remove("hidden");
+        return;
+      }
+      ph.classList.add("hidden");
+      img.classList.remove("hidden");
+      img.src = "./" + val;
+    }
+
+    function populateLogoSelect(files) {
+      const sel = document.getElementById("inpLogoKlub");
+      const statusEl = document.getElementById("logoCatalogStatus");
+      if (!sel) return;
+      const prev = sel.value;
+
+      const options = (files || [])
+        .filter(item => item && item.type === "file" && /\.png$/i.test(item.name || ""))
+        .map(item => {
+          const cleanName = String(item.name).trim();
+          const pathVal = `${GITHUB_LOGO_DIR}/${cleanName}`;
+          const label = cleanName.replace(/\.png$/i, "").replace(/[-_]+/g, " ");
+          return { path: pathVal, label };
+        })
+        .sort((a, b) => a.label.localeCompare(b.label));
+
+      sel.innerHTML = `<option value="">-- Pilih Logo Klub --</option>` +
+        options.map(o => `<option value="${escapeHtml(o.path)}">${escapeHtml(o.label)} (${escapeHtml(o.path)})</option>`).join("");
+
+      if (prev && options.some(o => o.path === prev)) {
+        sel.value = prev;
+      }
+      updateLogoPreview();
+
+      if (statusEl) {
+        statusEl.textContent = options.length ? `${options.length} logo siap` : "Folder logos kosong";
+      }
+    }
+
+    async function loadGithubClubLogos() {
+      const statusEl = document.getElementById("logoCatalogStatus");
+      const apiUrl = `https://api.github.com/repos/${GITHUB_LOGO_OWNER}/${GITHUB_LOGO_REPO}/contents/${GITHUB_LOGO_DIR}`;
+      try {
+        const res = await fetch(apiUrl, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          populateLogoSelect(data);
+        } else {
+          throw new Error("Format respon tidak sesuai");
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.textContent = "Gagal memuat dari GitHub";
+        }
+      }
+    }
+
+    function renderContactsTab() {
+      const container = document.getElementById("contactsListContainer");
+      if (!container) return;
+
+      const q = ((document.getElementById("contactSearchInput") && document.getElementById("contactSearchInput").value) || "").trim().toLowerCase();
+      const list = (tournamentState.players || []).filter(p => {
+        if (!q) return true;
+        const nama = String(p.namaPlayer || "").toLowerCase();
+        const wa = String(p.noWa || "").toLowerCase();
+        const klub = String(p.namaKlub || "").toLowerCase();
+        return nama.includes(q) || wa.includes(q) || klub.includes(q);
+      });
+
+      if (!list.length) {
+        container.innerHTML = `<div class="col-span-full p-6 text-center text-xs text-slate-400 rounded-xl bg-slate-950/60 border border-white/10">Belum ada data kontak player yang cocok.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map((p, idx) => {
+        const nama = String(p.namaPlayer || "-");
+        const waRaw = String(p.noWa || "-");
+        return `
+          <div class="p-3.5 rounded-xl bg-slate-950/75 border border-white/10 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-[11px] text-slate-400">#${String(idx + 1).padStart(2, "0")} &bull; ${escapeHtml(p.namaKlub || "-")}</div>
+              <div class="font-display text-base font-bold text-white truncate">${escapeHtml(nama)}</div>
+              <div class="text-xs font-mono text-emerald-300 mt-0.5">${escapeHtml(waRaw)}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    loadGithubClubLogos();
     startTeaser(TEASER_DURATION_MS);
     refreshData(true);
     startRealtimeLoop();
