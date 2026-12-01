@@ -1800,8 +1800,13 @@
             <tr class="${isQualified ? "bg-emerald-500/15" : ""} border-b border-white/5">
               <td class="py-2 px-2 font-bold ${isQualified ? "text-emerald-300" : "text-slate-400"}">${i + 1}</td>
               <td class="py-2 px-2">
-                <div class="font-semibold text-white text-xs">${escapeHtml(r.namaKlub || "-")}</div>
-                <div class="text-[11px] text-slate-400">${escapeHtml(r.namaPlayer || "-")}</div>
+                <div class="flex items-center gap-2 min-w-0">
+                  ${renderClubLogoImg(r.namaKlub, r.namaPlayer, "w-6 h-6")}
+                  <div class="min-w-0">
+                    <div class="font-semibold text-white text-xs truncate">${escapeHtml(r.namaKlub || "-")}</div>
+                    <div class="text-[11px] text-slate-400 truncate">${escapeHtml(r.namaPlayer || "-")}</div>
+                  </div>
+                </div>
               </td>
               <td class="py-2 px-1.5 text-center text-xs">${r.mp}</td>
               <td class="py-2 px-1.5 text-center text-xs text-emerald-300">${r.w}</td>
@@ -1851,6 +1856,25 @@
         }
       });
       renderGroupMatches();
+    }
+
+    function renderClubLogoImg(klubName, playerName = "", sizeClass = "w-7 h-7") {
+      const logoPath = getClubLogoPath(klubName, playerName);
+      if (!logoPath) return "";
+      return `<img src="./${escapeHtml(logoPath)}" alt="${escapeHtml(klubName || playerName || "Logo Klub")}" class="${sizeClass} rounded-lg object-contain bg-slate-950/80 border border-white/10 p-0.5 shrink-0" onerror="this.style.display='none';" />`;
+    }
+
+    function getClubLogoPath(klubName, playerName = "") {
+      const kNorm = normalizeNameKey(klubName);
+      const pNorm = normalizeNameKey(playerName);
+      const found = (tournamentState.players || []).find(p => {
+        const matchClub = kNorm && normalizeNameKey(p.namaKlub) === kNorm;
+        const matchPlayer = pNorm && normalizeNameKey(p.namaPlayer) === pNorm;
+        return (matchClub || matchPlayer) && p.logoKlub;
+      });
+      if (!found || !found.logoKlub) return "";
+      const clean = String(found.logoKlub).trim();
+      return clean.indexOf("/") === -1 ? "logos/" + clean : clean;
     }
 
     function renderGroupMatches() {
@@ -1924,16 +1948,22 @@
               </div>
 
               <div class="grid grid-cols-7 items-center gap-2 text-sm py-1">
-                <div class="col-span-3 text-right">
-                  <div class="font-bold text-white truncate">${escapeHtml(m.klub1)}</div>
-                  <div class="text-[11px] text-slate-400 truncate">${escapeHtml(m.player1)}</div>
+                <div class="col-span-3 flex items-center justify-end gap-2 min-w-0">
+                  <div class="text-right min-w-0">
+                    <div class="font-bold text-white truncate">${escapeHtml(m.klub1)}</div>
+                    <div class="text-[11px] text-slate-400 truncate">${escapeHtml(m.player1)}</div>
+                  </div>
+                  ${renderClubLogoImg(m.klub1, m.player1, "w-8 h-8")}
                 </div>
                 <div class="col-span-1 text-center font-display font-bold text-lg px-2 py-1 rounded-lg bg-slate-950 border border-yellow-300/30 text-yellow-300">
                   ${s1} : ${s2}
                 </div>
-                <div class="col-span-3 text-left">
-                  <div class="font-bold text-white truncate">${escapeHtml(m.klub2)}</div>
-                  <div class="text-[11px] text-slate-400 truncate">${escapeHtml(m.player2)}</div>
+                <div class="col-span-3 flex items-center justify-start gap-2 min-w-0">
+                  ${renderClubLogoImg(m.klub2, m.player2, "w-8 h-8")}
+                  <div class="text-left min-w-0">
+                    <div class="font-bold text-white truncate">${escapeHtml(m.klub2)}</div>
+                    <div class="text-[11px] text-slate-400 truncate">${escapeHtml(m.player2)}</div>
+                  </div>
                 </div>
               </div>
 
@@ -1994,8 +2024,16 @@
                 ${escapeHtml(m.matchId)} &bull; Grup ${escapeHtml(m.grup)}
                 ${dayLabel ? ` &bull; <span class="text-yellow-300">${escapeHtml(dayLabel)}</span>` : ""}
               </div>
-              <div class="font-bold text-white">
-                ${escapeHtml(m.klub1)} <span class="text-yellow-300 mx-1">${m.skor1 ?? 0} : ${m.skor2 ?? 0}</span> ${escapeHtml(m.klub2)}
+              <div class="flex items-center gap-2 font-bold text-white flex-wrap">
+                <span class="inline-flex items-center gap-1.5">
+                  ${renderClubLogoImg(m.klub1, m.player1, "w-5 h-5")}
+                  <span>${escapeHtml(m.klub1)}</span>
+                </span>
+                <span class="text-yellow-300 mx-1">${m.skor1 ?? 0} : ${m.skor2 ?? 0}</span>
+                <span class="inline-flex items-center gap-1.5">
+                  ${renderClubLogoImg(m.klub2, m.player2, "w-5 h-5")}
+                  <span>${escapeHtml(m.klub2)}</span>
+                </span>
               </div>
               <div>
                 ${isAdminDecided
@@ -2044,13 +2082,19 @@
                 <span>${escapeHtml(m.matchId)}</span>
                 <span class="${m.status === "FINISHED" ? "text-emerald-300 font-bold" : "text-amber-300"}">${m.status}</span>
               </div>
-              <div class="flex justify-between items-center font-semibold">
-                <span class="truncate pr-2">${escapeHtml(m.klub1 || m.player1 || "TBD")}</span>
-                <span class="text-yellow-300 font-bold">${s1}</span>
+              <div class="flex justify-between items-center font-semibold gap-2">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  ${renderClubLogoImg(m.klub1, m.player1, "w-5 h-5")}
+                  <span class="truncate">${escapeHtml(m.klub1 || m.player1 || "TBD")}</span>
+                </div>
+                <span class="text-yellow-300 font-bold shrink-0">${s1}</span>
               </div>
-              <div class="flex justify-between items-center font-semibold">
-                <span class="truncate pr-2">${escapeHtml(m.klub2 || m.player2 || "TBD")}</span>
-                <span class="text-yellow-300 font-bold">${s2}</span>
+              <div class="flex justify-between items-center font-semibold gap-2">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  ${renderClubLogoImg(m.klub2, m.player2, "w-5 h-5")}
+                  <span class="truncate">${escapeHtml(m.klub2 || m.player2 || "TBD")}</span>
+                </div>
+                <span class="text-yellow-300 font-bold shrink-0">${s2}</span>
               </div>
             </div>
           `;
@@ -2319,6 +2363,56 @@
       }
     }
 
+    function formatWaPhoneNumber(rawPhone) {
+      let digits = String(rawPhone || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("0")) {
+        digits = "62" + digits.slice(1);
+      } else if (digits.startsWith("8")) {
+        digits = "62" + digits;
+      }
+      return digits;
+    }
+
+    function buildPlayerScheduleInviteText(player) {
+      const nama = String((player && player.namaPlayer) || "Player").trim();
+      const klub = String((player && player.namaKlub) || "Klubmu").trim();
+      const eventName = String((tournamentState.config && tournamentState.config.tournamentName) || "Turnamen eFootball").trim();
+
+      const pNameNorm = normalizeNameKey(nama);
+      const pClubNorm = normalizeNameKey(klub);
+
+      const matched = (tournamentState.groupMatches || []).find(m => {
+        const m1 = normalizeNameKey(m.player1);
+        const m2 = normalizeNameKey(m.player2);
+        const k1 = normalizeNameKey(m.klub1);
+        const k2 = normalizeNameKey(m.klub2);
+        const involves = (pNameNorm && (m1 === pNameNorm || m2 === pNameNorm)) ||
+                         (pClubNorm && (k1 === pClubNorm || k2 === pClubNorm));
+        return involves && m.status !== "FINISHED";
+      }) || (tournamentState.groupMatches || []).find(m => {
+        const m1 = normalizeNameKey(m.player1);
+        const m2 = normalizeNameKey(m.player2);
+        const k1 = normalizeNameKey(m.klub1);
+        const k2 = normalizeNameKey(m.klub2);
+        return (pNameNorm && (m1 === pNameNorm || m2 === pNameNorm)) ||
+               (pClubNorm && (k1 === pClubNorm || k2 === pClubNorm));
+      });
+
+      if (matched) {
+        const dayLabel = extractMatchDayLabel(matched);
+        const dateKey = extractMatchDateKey(matched);
+        const jadwalStr = [dayLabel, dateKey ? formatDisplayDate(dateKey) : ""].filter(Boolean).join(" - ") || "sesuai jadwal grup";
+        const lawanKlub = (normalizeNameKey(matched.player1) === pNameNorm || normalizeNameKey(matched.klub1) === pClubNorm)
+          ? (matched.klub2 || matched.player2 || "Lawan")
+          : (matched.klub1 || matched.player1 || "Lawan");
+
+        return `Halo ${nama} (${klub}), yuk mabar pertandingan ${eventName} (${matched.matchId}, Grup ${matched.grup}) melawan ${lawanKlub} sesuai jadwal: ${jadwalStr}. Kabari kalau sudah siap main ya!`;
+      }
+
+      return `Halo ${nama} (${klub}), yuk mabar pertandingan ${eventName} sesuai jadwal grup yang sudah ditentukan. Kabari kalau sudah siap main ya!`;
+    }
+
     function renderContactsTab() {
       const container = document.getElementById("contactsListContainer");
       if (!container) return;
@@ -2340,13 +2434,27 @@
       container.innerHTML = list.map((p, idx) => {
         const nama = String(p.namaPlayer || "-");
         const waRaw = String(p.noWa || "-");
+        const waDigits = formatWaPhoneNumber(waRaw);
+        const inviteMsg = buildPlayerScheduleInviteText(p);
+        const waHref = waDigits ? `https://wa.me/${waDigits}?text=${encodeURIComponent(inviteMsg)}` : "";
+
         return `
           <div class="p-3.5 rounded-xl bg-slate-950/75 border border-white/10 flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <div class="text-[11px] text-slate-400">#${String(idx + 1).padStart(2, "0")} &bull; ${escapeHtml(p.namaKlub || "-")}</div>
-              <div class="font-display text-base font-bold text-white truncate">${escapeHtml(nama)}</div>
-              <div class="text-xs font-mono text-emerald-300 mt-0.5">${escapeHtml(waRaw)}</div>
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${renderClubLogoImg(p.namaKlub, p.namaPlayer, "w-9 h-9")}
+              <div class="min-w-0">
+                <div class="text-[11px] text-slate-400">#${String(idx + 1).padStart(2, "0")} &bull; ${escapeHtml(p.namaKlub || "-")}</div>
+                <div class="font-display text-base font-bold text-white truncate">${escapeHtml(nama)}</div>
+                <div class="text-xs font-mono text-emerald-300 mt-0.5">${escapeHtml(waRaw)}</div>
+              </div>
             </div>
+            ${waHref
+              ? `<a href="${escapeHtml(waHref)}" target="_blank" rel="noopener noreferrer"
+                  class="px-3 py-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/40 text-xs font-bold whitespace-nowrap shrink-0">
+                  Chat WA
+                </a>`
+              : `<span class="px-2.5 py-1.5 rounded-lg bg-white/5 text-slate-500 text-[11px] whitespace-nowrap shrink-0">No WA Kosong</span>`
+            }
           </div>
         `;
       }).join("");
