@@ -1434,13 +1434,13 @@
       const hariLabel = extractMatchDayLabel(matchObj);
       const tglLabel = formatDisplayDate(extractMatchDateKey(matchObj));
 
-      const msg = [
+            const msg = [
         `*[REMINDER JADWAL 1x24 JAM - ${evtName}]*`,
         `Halo *${playerName}* (${clubName}),`,
         `Match *${matchObj.matchId}* (Grup ${matchObj.grup}${hariLabel ? " • " + hariLabel : ""} • ${tglLabel}) melawan *${oppName}* (${oppClub}) memiliki batas waktu pelaksanaan *1x24 jam*.`,
         `Mohon segera koordinasi jadwal tanding & room. Jika tidak merespon atau tidak bermain melewati batas 1x24 jam, Admin akan mengambil keputusan skor.`
-      ].join("
-");
+      ].join("\n");
+
 
       openWaChat(phone, msg, playerId || playerName);
     }
