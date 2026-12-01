@@ -257,8 +257,13 @@
         </div>
       </div>
 
-      <!-- Kontrol BGM & Aksi Utama -->
+      <!-- Kontrol BGM, Live Status & Aksi Utama -->
       <div class="flex flex-wrap items-center gap-2">
+        <span id="realtimeStatusBadge" onclick="refreshData(true)" title="Klik untuk sync paksa sekarang"
+          class="cursor-pointer px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35">
+          LIVE SYNC: 5s
+        </span>
+
         <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-500/10 border border-cyan-400/30">
           <button type="button" id="btnBgmToggle" onclick="toggleBackgroundMusic()"
             class="text-xs font-bold text-cyan-200 hover:text-white">
@@ -272,7 +277,7 @@
         <button type="button" onclick="replayTeaser()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-yellow-300/15 text-yellow-200 hover:bg-yellow-300/25 border border-yellow-300/35">
           Teaser
         </button>
-        <button type="button" onclick="refreshData()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/15">
+        <button type="button" onclick="refreshData(true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/15">
           Sync
         </button>
         <button type="button" onclick="openAdminModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold ef-btn-magenta rounded-lg">
@@ -510,27 +515,67 @@
 
     <!-- TAB 4: JADWAL & HASIL -->
     <section id="tab-matches" class="tab-content hidden space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="font-display text-2xl font-bold uppercase text-yellow-300">Jadwal &amp; Hasil Pertandingan</h2>
-          <p class="text-xs text-slate-300">Dalam 1 grup (pemain 1, 2, 3, 4) maksimal 1x main/hari • Alert 1x24 jam &amp; rekap hasil per tanggal.</p>
+      <!-- Header & Filter Status -->
+      <div class="ef-glass rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-2xl font-bold uppercase text-yellow-300">Jadwal &amp; Hasil Pertandingan</h2>
+            <p class="text-xs text-slate-300">Dalam 1 grup (pemain 1, 2, 3, 4) maksimal 1x main/hari • Tersimpan otomatis &amp; update realtime.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="setMatchFilter('ALL')" id="filter-ALL" class="match-filter px-3 py-1.5 rounded-lg text-xs font-bold bg-yellow-300 text-slate-950">
+              Semua
+            </button>
+            <button type="button" onclick="setMatchFilter('SCHEDULED')" id="filter-SCHEDULED" class="match-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20">
+              Akan Dimainkan (Alert 24h)
+            </button>
+            <button type="button" onclick="setMatchFilter('FINISHED')" id="filter-FINISHED" class="match-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20">
+              Sudah Dimainkan
+            </button>
+          </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="setMatchFilter('ALL')" id="filter-ALL" class="match-filter px-3 py-1.5 rounded-lg text-xs font-bold bg-yellow-300 text-slate-950">
-            Semua
-          </button>
-          <button type="button" onclick="setMatchFilter('SCHEDULED')" id="filter-SCHEDULED" class="match-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20">
-            Akan Dimainkan (Alert 24h)
-          </button>
-          <button type="button" onclick="setMatchFilter('FINISHED')" id="filter-FINISHED" class="match-filter px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20">
-            Sudah Dimainkan
-          </button>
+        <!-- Bar Filter Pencarian Berdasarkan Hari, Tanggal, Grup & Keyword -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-3 border-t border-white/10 text-xs">
+          <div>
+            <label class="block text-[11px] font-semibold uppercase text-cyan-300 mb-1">Filter Hari</label>
+            <select id="matchDayFilter" onchange="renderGroupMatches()"
+              class="w-full px-3 py-2 rounded-xl bg-slate-950/90 border border-white/15 text-xs text-white focus:border-cyan-400 focus:outline-none">
+              <option value="ALL">Semua Hari</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold uppercase text-yellow-300 mb-1">Filter Tanggal Bermain</label>
+            <input id="matchDateSearchInput" type="date" onchange="renderGroupMatches()"
+              class="w-full px-3 py-2 rounded-xl bg-slate-950/90 border border-white/15 text-xs text-yellow-300 font-semibold focus:border-yellow-300 focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold uppercase text-pink-300 mb-1">Filter Grup</label>
+            <select id="matchGroupFilter" onchange="renderGroupMatches()"
+              class="w-full px-3 py-2 rounded-xl bg-slate-950/90 border border-white/15 text-xs text-white focus:border-pink-400 focus:outline-none">
+              <option value="ALL">Semua Grup</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold uppercase text-slate-300 mb-1">Cari Klub / Player / ID</label>
+            <div class="flex gap-1.5">
+              <input id="matchTextSearchInput" type="text" oninput="renderGroupMatches()" placeholder="Ketik nama klub / M-001..."
+                class="w-full px-3 py-2 rounded-xl bg-slate-950/90 border border-white/15 text-xs text-white focus:border-yellow-300 focus:outline-none" />
+              <button type="button" onclick="resetMatchFilters()" title="Reset Filter"
+                class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200">
+                Reset
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- Bar Pengaturan Hari & Tanggal (1x / Hari / Pemain dalam 1 Grup) -->
-      <div class="p-4 rounded-xl bg-slate-950/80 border border-cyan-400/35 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <!-- Bar Pengaturan Hari & Tanggal (1x / Hari / Pemain dalam 1 Grup) + Auto-Save -->
+      <div class="p-4 rounded-xl bg-slate-950/80 border border-cyan-400/35 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
         <div class="space-y-1">
           <div class="flex flex-wrap items-center gap-2">
             <strong class="text-cyan-300">ATURAN HARI &amp; TANGGAL GRUP:</strong>
@@ -539,7 +584,7 @@
             </span>
           </div>
           <p class="text-slate-300">
-            Dalam 1 grup (pemain 1, 2, 3, 4), tidak ada pemain yang bermain lebih dari 1x pada hari/tanggal yang sama.
+            Dalam 1 grup (pemain 1, 2, 3, 4), tidak ada pemain yang bermain lebih dari 1x pada hari/tanggal yang sama. Saat tombol dipilih Admin, jadwal otomatis tersimpan agar tidak reset saat refresh.
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -547,7 +592,7 @@
           <input id="scheduleStartDate" type="date"
             class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-xs text-yellow-300 font-semibold" />
           <button type="button" onclick="autoAssignGroupDaysAndDates()"
-            class="px-3 py-1.5 rounded-lg ef-btn-yellow text-xs uppercase tracking-wide">
+            class="px-3.5 py-2 rounded-lg ef-btn-yellow text-xs uppercase tracking-wide">
             Atur Hari &amp; Tanggal (1x/Hari)
           </button>
         </div>
@@ -820,6 +865,70 @@
 
     let currentMatchFilter = "ALL";
     let adminDecisionMatchIds = JSON.parse(localStorage.getItem("ef_admin_decision_matches") || "[]");
+    let lastStateFingerprint = "";
+    let realtimeInterval = null;
+    let isSyncingNow = false;
+
+    // ==================== PERSISTENSI HARI & TANGGAL PER MATCH ====================
+    const SCHEDULE_STORAGE_PREFIX = "ef_saved_match_schedules_v1_";
+
+    function getScheduleStorageKey(eventId) {
+      return `${SCHEDULE_STORAGE_PREFIX}${eventId || tournamentState.config.eventId || "EVT-MAIN-2026"}`;
+    }
+
+    function readSavedSchedulesForEvent(eventId) {
+      try {
+        const raw = localStorage.getItem(getScheduleStorageKey(eventId));
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveSchedulesForEvent(eventId, matchesList) {
+      const map = readSavedSchedulesForEvent(eventId);
+      (matchesList || []).forEach(m => {
+        if (!m || !m.matchId) return;
+        const dayLabel = extractMatchDayLabel(m);
+        const dateKey = extractMatchDateKey(m);
+        const jadwalStr = m.jadwalMain || (dayLabel ? `${dayLabel} (${dateKey})` : dateKey);
+        map[m.matchId] = {
+          hari: dayLabel,
+          tanggal: dateKey,
+          jadwalMain: jadwalStr,
+          savedAt: Date.now()
+        };
+      });
+      try {
+        localStorage.setItem(getScheduleStorageKey(eventId), JSON.stringify(map));
+      } catch (e) {}
+      return map;
+    }
+
+    function hydrateSavedSchedulesIntoMatches(eventId, matchesList) {
+      const savedMap = readSavedSchedulesForEvent(eventId);
+      if (!savedMap || typeof savedMap !== "object") return matchesList || [];
+
+      return (matchesList || []).map(m => {
+        const saved = m && m.matchId ? savedMap[m.matchId] : null;
+        if (!saved) return m;
+
+        const hasServerSchedule = Boolean(String(m.tanggal || m.jadwalMain || m.hari || "").trim());
+        const savedTime = Number(saved.savedAt || 0);
+        const serverTime = m.updatedAt ? new Date(m.updatedAt).getTime() : 0;
+
+        // Prioritaskan jadwal tersimpan jika server belum punya jadwal atau jadwal lokal lebih baru
+        if (!hasServerSchedule || savedTime >= serverTime) {
+          return {
+            ...m,
+            hari: saved.hari || m.hari || "",
+            tanggal: saved.tanggal || m.tanggal || "",
+            jadwalMain: saved.jadwalMain || m.jadwalMain || ""
+          };
+        }
+        return m;
+      });
+    }
 
     // ==================== BACKGROUND MUSIC (MP3 + WEB AUDIO SYNTH FALLBACK) ====================
     let bgmPlaying = false;
@@ -1063,25 +1172,91 @@
     function switchEvent(newEventId) {
       activeEventId = newEventId;
       unlockedYoutubeId = "";
+      lastStateFingerprint = "";
       localStorage.setItem("ef_active_event_id", newEventId);
-      refreshData();
+      refreshData(true);
     }
 
-    async function refreshData() {
+    function isUserTypingInInputs() {
+      const el = document.activeElement;
+      if (!el) return false;
+      const tag = el.tagName ? el.tagName.toUpperCase() : "";
+      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return true;
+      const adminModal = document.getElementById("adminModal");
+      if (adminModal && !adminModal.classList.contains("hidden")) return true;
+      return false;
+    }
+
+    function updateRealtimeBadge(text, isLive = true) {
+      const badge = document.getElementById("realtimeStatusBadge");
+      if (!badge) return;
+      badge.textContent = text;
+      badge.className = isLive
+        ? "cursor-pointer px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/35"
+        : "cursor-pointer px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-400/35";
+    }
+
+    async function refreshData(forceRender = false) {
+      if (isSyncingNow) return;
+      isSyncingNow = true;
       try {
         const url = activeEventId
-          ? `${GAS_WEB_APP_URL}?eventId=${encodeURIComponent(activeEventId)}`
-          : GAS_WEB_APP_URL;
-        const res = await fetch(url);
+          ? `${GAS_WEB_APP_URL}?eventId=${encodeURIComponent(activeEventId)}&_t=${Date.now()}`
+          : `${GAS_WEB_APP_URL}?_t=${Date.now()}`;
+        const res = await fetch(url, { cache: "no-store" });
         const json = await res.json();
         if (!json.success) throw new Error(json.error || "Gagal memuat data");
-        tournamentState = json.data;
-        activeEventId = tournamentState.config.eventId;
+
+        const incomingData = json.data;
+        const resolvedEvtId = incomingData.config.eventId;
+        incomingData.groupMatches = hydrateSavedSchedulesIntoMatches(resolvedEvtId, incomingData.groupMatches || []);
+
+        const fingerprint = JSON.stringify({
+          cfg: incomingData.config,
+          players: incomingData.players,
+          standings: incomingData.standings,
+          groupMatches: incomingData.groupMatches,
+          knockoutMatches: incomingData.knockoutMatches
+        });
+
+        tournamentState = incomingData;
+        activeEventId = resolvedEvtId;
         localStorage.setItem("ef_active_event_id", activeEventId);
-        renderAll();
+
+        if (forceRender || fingerprint !== lastStateFingerprint) {
+          lastStateFingerprint = fingerprint;
+          if (!isUserTypingInInputs() || forceRender) {
+            renderAll();
+          } else {
+            renderStandings();
+            renderGroupMatches();
+            renderKnockout();
+          }
+        }
+        updateRealtimeBadge("LIVE SYNC: ON", true);
       } catch (err) {
-        showToast("Sync Error: " + err.message, true);
+        updateRealtimeBadge("SYNC RETRY", false);
+        if (forceRender) {
+          showToast("Sync Error: " + err.message, true);
+        }
+      } finally {
+        isSyncingNow = false;
       }
+    }
+
+    function startRealtimeLoop() {
+      clearInterval(realtimeInterval);
+      realtimeInterval = setInterval(() => {
+        if (!document.hidden) {
+          refreshData(false);
+        }
+      }, 5000);
+
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) {
+          refreshData(false);
+        }
+      });
     }
 
     async function postAction(action, extra = {}) {
@@ -1099,10 +1274,22 @@
         throw new Error("Respon server tidak valid (pastikan Web App GAS sudah di-deploy ke Anyone).");
       }
       if (!json.success) throw new Error(json.error || "Aksi gagal");
-      tournamentState = json.data;
-      activeEventId = tournamentState.config.eventId;
+
+      const incomingData = json.data;
+      const resolvedEvtId = incomingData.config.eventId;
+      incomingData.groupMatches = hydrateSavedSchedulesIntoMatches(resolvedEvtId, incomingData.groupMatches || []);
+
+      tournamentState = incomingData;
+      activeEventId = resolvedEvtId;
       localStorage.setItem("ef_active_event_id", activeEventId);
-      renderAll();
+      lastStateFingerprint = JSON.stringify({
+        cfg: tournamentState.config,
+        players: tournamentState.players,
+        standings: tournamentState.standings,
+        groupMatches: tournamentState.groupMatches,
+        knockoutMatches: tournamentState.knockoutMatches
+      });
+      renderAll(true);
       return json.result;
     }
 
@@ -1244,7 +1431,7 @@
 
       const phone = getPlayerPhoneById(playerId, playerName, clubName);
       const evtName = tournamentState.config.tournamentName || "eFootball Championship";
-      const hariLabel = matchObj.hari || matchObj.dayLabel || "";
+      const hariLabel = extractMatchDayLabel(matchObj);
       const tglLabel = formatDisplayDate(extractMatchDateKey(matchObj));
 
       const msg = [
@@ -1252,7 +1439,8 @@
         `Halo *${playerName}* (${clubName}),`,
         `Match *${matchObj.matchId}* (Grup ${matchObj.grup}${hariLabel ? " • " + hariLabel : ""} • ${tglLabel}) melawan *${oppName}* (${oppClub}) memiliki batas waktu pelaksanaan *1x24 jam*.`,
         `Mohon segera koordinasi jadwal tanding & room. Jika tidak merespon atau tidak bermain melewati batas 1x24 jam, Admin akan mengambil keputusan skor.`
-      ].join("\n");
+      ].join("
+");
 
       openWaChat(phone, msg, playerId || playerName);
     }
@@ -1285,7 +1473,7 @@
     }
 
     function extractMatchDateKey(matchObj) {
-      const rawDate = matchObj.tanggal || matchObj.jadwalMain || matchObj.updatedAt || "";
+      const rawDate = (matchObj && (matchObj.tanggal || matchObj.jadwalMain || matchObj.updatedAt)) || "";
       if (rawDate) {
         const matchIso = String(rawDate).match(/\d{4}-\d{2}-\d{2}/);
         if (matchIso) return matchIso[0];
@@ -1298,8 +1486,8 @@
     }
 
     function extractMatchDayLabel(matchObj) {
-      if (matchObj.hari) return String(matchObj.hari).trim();
-      const raw = String(matchObj.jadwalMain || "");
+      if (matchObj && matchObj.hari) return String(matchObj.hari).trim();
+      const raw = String((matchObj && matchObj.jadwalMain) || "");
       const dayMatch = raw.match(/Hari\s*\d+/i);
       return dayMatch ? dayMatch[0].replace(/\s+/g, " ") : "";
     }
@@ -1329,10 +1517,9 @@
       return dateKey;
     }
 
-    // Validasi: dalam 1 grup, tiap pemain (1, 2, 3, 4) maksimal 1x pada hari/tanggal yang sama
     function checkOneMatchPerDayPerGroup(matchList) {
       const conflicts = [];
-      const bucket = new Map(); // key: `${grup}|${daySlot}` -> Map(playerKey -> count)
+      const bucket = new Map();
 
       (matchList || []).forEach(m => {
         const grp = String(m.grup || "-").trim().toUpperCase();
@@ -1364,7 +1551,6 @@
       };
     }
 
-    // Menyusun hari & tanggal per grup agar dalam 1 grup maksimal 1x/hari/pemain (pemain 1,2,3,4)
     function applyOneMatchPerDayPerGroup(matchList, startDateIso) {
       const baseDate = startDateIso || extractMatchDateKey((matchList && matchList[0]) || {}) || new Date().toISOString().slice(0, 10);
       const byGroup = new Map();
@@ -1378,7 +1564,6 @@
       const updated = new Array((matchList || []).length);
 
       byGroup.forEach((items, grp) => {
-        // Hari/slot pada grup ini: array of { dayIndex, usedPlayers: Set() }
         const daySlots = [];
 
         items.forEach(({ match, origIdx }) => {
@@ -1421,7 +1606,14 @@
       return updated;
     }
 
-    function autoAssignGroupDaysAndDates() {
+    async function autoAssignGroupDaysAndDates() {
+      const pin = document.getElementById("adminPinInput").value.trim();
+      if (!pin) {
+        openAdminModal();
+        showToast("Masukkan PIN Admin / Panitia terlebih dahulu agar jadwal tersimpan permanen!", true);
+        return;
+      }
+
       const startInp = document.getElementById("scheduleStartDate");
       const startDate = (startInp && startInp.value) ? startInp.value : new Date().toISOString().slice(0, 10);
       if (!tournamentState.groupMatches || !tournamentState.groupMatches.length) {
@@ -1429,15 +1621,86 @@
         return;
       }
 
-      tournamentState.groupMatches = applyOneMatchPerDayPerGroup(tournamentState.groupMatches, startDate);
-      const check = checkOneMatchPerDayPerGroup(tournamentState.groupMatches);
+      const scheduledMatches = applyOneMatchPerDayPerGroup(tournamentState.groupMatches, startDate);
+      tournamentState.groupMatches = scheduledMatches;
+      saveSchedulesForEvent(tournamentState.config.eventId, scheduledMatches);
+      const check = checkOneMatchPerDayPerGroup(scheduledMatches);
       renderGroupMatches();
-      showToast(
-        check.valid
-          ? "Hari & tanggal per grup berhasil diatur (maksimal 1x/hari/pemain dalam 1 grup)."
-          : "Jadwal diperbarui, cek peringatan bentrok harian.",
-        !check.valid
-      );
+
+      try {
+        const schedulePayload = scheduledMatches.map(m => ({
+          matchId: m.matchId,
+          rowIndex: m.rowIndex,
+          grup: m.grup,
+          hari: m.hari,
+          tanggal: m.tanggal,
+          jadwalMain: m.jadwalMain
+        }));
+        await postAction("update_group_schedule", {
+          pin,
+          startDate,
+          schedules: schedulePayload
+        });
+        showToast(
+          check.valid
+            ? "Hari & tanggal diatur (max 1x/hari/pemain) dan langsung tersimpan otomatis!"
+            : "Jadwal tersimpan, cek peringatan bentrok harian.",
+          !check.valid
+        );
+      } catch (err) {
+        showToast("Jadwal tersimpan lokal di browser; sinkronisasi server: " + err.message, true);
+      }
+    }
+
+    function resetMatchFilters() {
+      const daySel = document.getElementById("matchDayFilter");
+      const dateInp = document.getElementById("matchDateSearchInput");
+      const grpSel = document.getElementById("matchGroupFilter");
+      const txtInp = document.getElementById("matchTextSearchInput");
+      if (daySel) daySel.value = "ALL";
+      if (dateInp) dateInp.value = "";
+      if (grpSel) grpSel.value = "ALL";
+      if (txtInp) txtInp.value = "";
+      setMatchFilter("ALL");
+    }
+
+    function populateMatchFilterOptions() {
+      const daySel = document.getElementById("matchDayFilter");
+      const grpSel = document.getElementById("matchGroupFilter");
+      const matches = tournamentState.groupMatches || [];
+
+      if (daySel) {
+        const prevDay = daySel.value || "ALL";
+        const daysSet = new Set();
+        matches.forEach(m => {
+          const d = extractMatchDayLabel(m);
+          if (d) daysSet.add(d);
+        });
+        const sortedDays = Array.from(daysSet).sort((a, b) => {
+          const na = parseInt(String(a).replace(/\D/g, ""), 10) || 999;
+          const nb = parseInt(String(b).replace(/\D/g, ""), 10) || 999;
+          return na - nb || a.localeCompare(b);
+        });
+        daySel.innerHTML = `<option value="ALL">Semua Hari</option>` +
+          sortedDays.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
+        daySel.value = sortedDays.includes(prevDay) ? prevDay : "ALL";
+      }
+
+      if (grpSel) {
+        const prevGrp = grpSel.value || "ALL";
+        const groupsSet = new Set();
+        const grpCount = Number(tournamentState.config.groupCount || 0);
+        for (let i = 0; i < grpCount; i++) {
+          groupsSet.add(String.fromCharCode(65 + i));
+        }
+        matches.forEach(m => {
+          if (m.grup) groupsSet.add(String(m.grup).trim().toUpperCase());
+        });
+        const sortedGroups = Array.from(groupsSet).sort();
+        grpSel.innerHTML = `<option value="ALL">Semua Grup</option>` +
+          sortedGroups.map(g => `<option value="${escapeHtml(g)}">Grup ${escapeHtml(g)}</option>`).join("");
+        grpSel.value = sortedGroups.includes(prevGrp) ? prevGrp : "ALL";
+      }
     }
 
     function renderRulesTab() {
@@ -1460,7 +1723,7 @@
       document.getElementById("rulesFormatList").innerHTML = formatItems.map(li => `<li>${li}</li>`).join("");
     }
 
-    function renderAll() {
+    function renderAll(forceStartDateUpdate = false) {
       const cfg = tournamentState.config;
 
       const switcher = document.getElementById("eventSwitcher");
@@ -1497,12 +1760,13 @@
       }
 
       const startInp = document.getElementById("scheduleStartDate");
-      if (startInp && !startInp.value) {
+      if (startInp && (!startInp.value || forceStartDateUpdate)) {
         startInp.value = tournamentState.groupMatches && tournamentState.groupMatches.length
           ? extractMatchDateKey(tournamentState.groupMatches[0])
           : new Date().toISOString().slice(0, 10);
       }
 
+      populateMatchFilterOptions();
       renderRulesTab();
       renderLiveSection();
       renderPlayersGrid();
@@ -1651,6 +1915,11 @@
       const list = document.getElementById("matchesList");
       const auditBadge = document.getElementById("groupScheduleAuditBadge");
 
+      const selectedDay = (document.getElementById("matchDayFilter") && document.getElementById("matchDayFilter").value) || "ALL";
+      const selectedDate = (document.getElementById("matchDateSearchInput") && document.getElementById("matchDateSearchInput").value) || "";
+      const selectedGroup = (document.getElementById("matchGroupFilter") && document.getElementById("matchGroupFilter").value) || "ALL";
+      const searchText = ((document.getElementById("matchTextSearchInput") && document.getElementById("matchTextSearchInput").value) || "").trim().toLowerCase();
+
       const scheduleCheck = checkOneMatchPerDayPerGroup(tournamentState.groupMatches || []);
       if (auditBadge) {
         if (scheduleCheck.valid) {
@@ -1663,12 +1932,24 @@
       }
 
       const filtered = (tournamentState.groupMatches || []).filter(m => {
-        if (currentMatchFilter === "ALL") return true;
-        return m.status === currentMatchFilter;
+        if (currentMatchFilter !== "ALL" && m.status !== currentMatchFilter) return false;
+        const dayLabel = extractMatchDayLabel(m);
+        if (selectedDay !== "ALL" && dayLabel !== selectedDay) return false;
+        const dateKey = extractMatchDateKey(m);
+        if (selectedDate && dateKey !== selectedDate) return false;
+        const grpKey = String(m.grup || "").trim().toUpperCase();
+        if (selectedGroup !== "ALL" && grpKey !== selectedGroup) return false;
+        if (searchText) {
+          const hay = [
+            m.matchId, m.grup, m.player1, m.klub1, m.player2, m.klub2, dayLabel, dateKey
+          ].join(" ").toLowerCase();
+          if (!hay.includes(searchText)) return false;
+        }
+        return true;
       });
 
       if (!filtered.length) {
-        list.innerHTML = `<div class="col-span-full ef-glass rounded-xl p-6 text-center text-sm text-slate-400">Belum ada jadwal pertandingan grup.</div>`;
+        list.innerHTML = `<div class="col-span-full ef-glass rounded-xl p-6 text-center text-sm text-slate-400">Tidak ada jadwal pertandingan yang cocok dengan filter saat ini.</div>`;
       } else {
         list.innerHTML = filtered.map((m, idx) => {
           const isDone = m.status === "FINISHED";
@@ -1683,12 +1964,14 @@
           window.__matchCache[cacheKey] = m;
 
           return `
-            <div class="ef-glass rounded-xl p-4 flex flex-col gap-3">
+            <div class="ef-glass rounded-xl p-4 flex flex-col gap-3 border border-white/10 hover:border-cyan-400/35 transition">
               <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                <span class="font-bold text-cyan-300">
-                  ${escapeHtml(m.matchId)} &bull; GRUP ${escapeHtml(m.grup)} (LEG ${m.leg})
-                  ${dayLabel ? `&bull; <span class="text-yellow-300">${escapeHtml(dayLabel)}</span>` : ""}
-                </span>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-bold">${escapeHtml(m.matchId)}</span>
+                  <span class="px-2 py-0.5 rounded bg-white/10 text-white font-bold">GRUP ${escapeHtml(m.grup)}</span>
+                  <span class="text-slate-400">LEG ${escapeHtml(m.leg)}</span>
+                  ${dayLabel ? `<span class="px-2 py-0.5 rounded bg-yellow-300/15 text-yellow-300 border border-yellow-300/30 font-bold">${escapeHtml(dayLabel)}</span>` : ""}
+                </div>
                 <div class="flex items-center gap-1.5">
                   ${!isDone ? `<span class="px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/40 font-bold">ALERT 1x24 JAM</span>` : ""}
                   ${isAdminDecided ? `<span class="px-2 py-0.5 rounded bg-purple-500/25 text-purple-200 border border-purple-400/40 font-bold">KEPUTUSAN ADMIN</span>` : ""}
@@ -1698,12 +1981,12 @@
                 </div>
               </div>
 
-              <div class="grid grid-cols-7 items-center gap-2 text-sm">
+              <div class="grid grid-cols-7 items-center gap-2 text-sm py-1">
                 <div class="col-span-3 text-right">
                   <div class="font-bold text-white truncate">${escapeHtml(m.klub1)}</div>
                   <div class="text-[11px] text-slate-400 truncate">${escapeHtml(m.player1)}</div>
                 </div>
-                <div class="col-span-1 text-center font-display font-bold text-lg px-2 py-1 rounded bg-slate-950 border border-white/15 text-yellow-300">
+                <div class="col-span-1 text-center font-display font-bold text-lg px-2 py-1 rounded-lg bg-slate-950 border border-yellow-300/30 text-yellow-300">
                   ${s1} : ${s2}
                 </div>
                 <div class="col-span-3 text-left">
@@ -1712,10 +1995,9 @@
                 </div>
               </div>
 
-              <div class="text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2">
+              <div class="text-[11px] text-slate-300 flex flex-wrap items-center justify-between gap-2 bg-slate-950/60 px-3 py-2 rounded-lg border border-white/5">
                 <span>
-                  ${dayLabel ? `<strong class="text-yellow-300">${escapeHtml(dayLabel)}</strong> • ` : ""}
-                  Tanggal: <strong class="text-slate-200">${escapeHtml(formatDisplayDate(dateKey))}</strong>
+                  Tanggal: <strong class="text-cyan-200">${escapeHtml(formatDisplayDate(dateKey))}</strong>
                 </span>
                 <span class="text-amber-300/90">Max 1x/Hari/Grup • 24j = Skor Admin</span>
               </div>
@@ -2046,7 +2328,8 @@
     }
 
     startTeaser(TEASER_DURATION_MS);
-    refreshData();
+    refreshData(true);
+    startRealtimeLoop();
   </script>
 </body>
 </html>
