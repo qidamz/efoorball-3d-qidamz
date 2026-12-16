@@ -850,7 +850,7 @@
       <form onsubmit="handleClientCreateEvent(event)" class="space-y-3 border-t border-white/10 pt-4">
         <div class="text-xs font-bold uppercase text-cyan-300">Sudah Punya Kode Aktivasi? Buat Event Client Di Sini</div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-          <input id="cliVoucherCode" type="text" required placeholder="Kode Aktivasi Donasi (contoh: EF-A1B2C3)"
+          <input id="cliVoucherCode" type="text" required placeholder="Kode Aktivasi dari Admin (atau isi PIN Admin jika Anda Admin)"
             class="sm:col-span-2 px-3 py-2 rounded-xl bg-slate-950 border border-yellow-300/40 text-yellow-300 font-bold uppercase" />
           <input id="cliEvtName" type="text" required placeholder="Nama Turnamen Client"
             class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15" />
@@ -1016,15 +1016,21 @@
       <!-- 5. BUAT EVENT TURNAMEN BARU & VOUCHER CLIENT (KHUSUS ADMIN UTAMA) -->
       <div id="masterCreateEventBox" class="hidden space-y-5 border-t border-yellow-300/30 pt-4 bg-yellow-300/5 p-4 rounded-xl">
         <div class="space-y-3">
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs font-bold uppercase text-yellow-300">5. Buat Room Turnamen Baru / Kode Aktivasi Client</div>
-            <span class="text-[10px] px-2 py-0.5 rounded bg-yellow-300/20 text-yellow-200 font-semibold">ADMIN UTAMA</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="deleteCurrentEventByAdmin()" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-400/40 text-[10px] font-bold uppercase">
+                Hapus Event Aktif
+              </button>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-yellow-300/20 text-yellow-200 font-semibold">ADMIN UTAMA</span>
+            </div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <input id="voucherCustomCode" type="text" placeholder="Kode Aktivasi (isi sesuai Admin, opsional acak)" class="px-3 py-2 rounded-xl bg-slate-950 border border-yellow-300/35 text-yellow-300 font-bold uppercase" />
             <input id="voucherClientName" type="text" placeholder="Nama Client (misal: Komunitas JKT)" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15" />
             <input id="voucherNote" type="text" placeholder="Catatan (Saweria / WA 089610949350)" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15" />
             <button type="button" onclick="generateClientVoucher()" class="px-3 py-2 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 text-emerald-200 border border-emerald-400/40 font-bold uppercase">
-              + Buat Kode Aktivasi Client
+              + Simpan Kode Aktivasi
             </button>
           </div>
           <div id="voucherListBox" class="text-[11px] text-slate-300 space-y-1"></div>
@@ -1531,6 +1537,26 @@
       try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
     }
 
+    function readLocalClientEventsMap() {
+      return readLocalBackup("ef_local_client_events_v1", {});
+    }
+
+    function writeLocalClientEventSnapshot(evtSnapshot) {
+      if (!evtSnapshot || !evtSnapshot.config || !evtSnapshot.config.eventId) return;
+      const map = readLocalClientEventsMap();
+      map[evtSnapshot.config.eventId] = evtSnapshot;
+      writeLocalBackup("ef_local_client_events_v1", map);
+    }
+
+    function removeLocalClientEventSnapshot(eventId) {
+      if (!eventId) return;
+      const map = readLocalClientEventsMap();
+      if (map[eventId]) {
+        delete map[eventId];
+        writeLocalBackup("ef_local_client_events_v1", map);
+      }
+    }
+
     // ==================== DATA SYNC (LOCAL CLIENT EVENTS + GAS) ====================
     async function syncServerAuxState() {
       try {
@@ -1541,8 +1567,29 @@
         ]);
         if (ceRes.ok) {
           const ceJson = await ceRes.json();
-          clientEventsCache = ceJson.events || [];
+          const serverList = ceJson.events || [];
           deletedEventIdsCache = Array.from(new Set([...(ceJson.deletedEventIds || []), ...getLocalDeletedEvents()]));
+          const localMap = readLocalClientEventsMap();
+          const mergedClientMap = new Map();
+          serverList.forEach(ev => {
+            if (ev && ev.eventId && !deletedEventIdsCache.includes(ev.eventId)) {
+              mergedClientMap.set(ev.eventId, ev);
+            }
+          });
+          Object.values(localMap).forEach(snap => {
+            const cfg = snap && snap.config;
+            if (cfg && cfg.eventId && !deletedEventIdsCache.includes(cfg.eventId) && !mergedClientMap.has(cfg.eventId)) {
+              mergedClientMap.set(cfg.eventId, {
+                eventId: cfg.eventId,
+                tournamentName: cfg.tournamentName,
+                organizer: cfg.organizer,
+                maxPlayer: cfg.maxPlayer,
+                groupCount: cfg.groupCount,
+                isLocalClientEvent: true
+              });
+            }
+          });
+          clientEventsCache = Array.from(mergedClientMap.values());
         }
         if (spRes.ok) {
           const spJson = await spRes.json();
@@ -1610,12 +1657,20 @@
             }
           }
           if (!ceDataRes.ok) {
-            activeEventId = "";
-            localStorage.removeItem("ef_active_event_id");
+            const localFallback = !deletedEventIdsCache.includes(activeEventId)
+              ? readLocalClientEventsMap()[activeEventId]
+              : null;
+            if (localFallback && localFallback.config) {
+              incomingData = localFallback;
+            } else {
+              activeEventId = "";
+              localStorage.removeItem("ef_active_event_id");
+            }
           } else {
             const ceJson = await ceDataRes.json();
             if (ceJson.success) {
               incomingData = ceJson.data;
+              writeLocalClientEventSnapshot(incomingData);
             }
           }
         }
@@ -1636,6 +1691,7 @@
 
         // If the loaded event was already deleted after its Final match, switch to next active event
         if (deletedEventIdsCache.includes(resolvedEvtId) && mergedEvents.length > 0) {
+          removeLocalClientEventSnapshot(resolvedEvtId);
           activeEventId = mergedEvents[0].eventId;
           localStorage.setItem("ef_active_event_id", activeEventId);
           isSyncingNow = false;
@@ -1707,6 +1763,7 @@
 
     async function handleEventAutoCleanup(eventId, winnerName = "") {
       addLocalDeletedEvent(eventId);
+      removeLocalClientEventSnapshot(eventId);
       localStorage.removeItem(getScheduleStorageKey(eventId));
       try {
         await fetch('/api/events/mark-finished', {
@@ -1743,11 +1800,21 @@
       const targetEventId = activeEventId || tournamentState.config.eventId || "EVT-MAIN-2026";
 
       if (isLocalClientEvent(targetEventId)) {
-        const res = await fetch(`/api/client-events/${encodeURIComponent(targetEventId)}/action`, {
+        let res = await fetch(`/api/client-events/${encodeURIComponent(targetEventId)}/action`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action, ...extra })
         });
+        if (res.status === 404) {
+          const snap = readLocalClientEventsMap()[targetEventId];
+          if (snap) {
+            res = await fetch(`/api/client-events/${encodeURIComponent(targetEventId)}/action`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ action, ...extra, rehydrateSnapshot: snap })
+            });
+          }
+        }
         const json = await res.json();
         if (!json.success) throw new Error(json.error || "Aksi gagal");
 
@@ -1757,6 +1824,7 @@
         }
 
         const incomingData = json.data;
+        writeLocalClientEventSnapshot(incomingData);
         incomingData.events = mergeAndFilterEvents(tournamentState.events);
         incomingData.groupMatches = hydrateSavedSchedulesIntoMatches(targetEventId, incomingData.groupMatches || []);
         tournamentState = incomingData;
@@ -2045,9 +2113,14 @@
       }
     }
 
+    function isMasterAdminPin(pin) {
+      const p = String(pin || "").trim();
+      return p === "123456" || p === "303010";
+    }
+
     async function uploadSponsorHighlight(btnEl) {
       const pin = document.getElementById("adminPinInput").value.trim();
-      if (pin !== "123456") {
+      if (!isMasterAdminPin(pin)) {
         showToast("Hanya Admin Utama (PIN Master) yang dapat mengupload iklan sponsor.", true);
         return;
       }
@@ -2128,18 +2201,36 @@
     // ==================== CLIENT EVENT CREATION & VOUCHER ====================
     async function generateClientVoucher() {
       const pin = document.getElementById("adminPinInput").value.trim();
+      const customCode = (document.getElementById("voucherCustomCode")?.value || "").trim();
       const clientName = document.getElementById("voucherClientName").value.trim();
       const note = document.getElementById("voucherNote").value.trim();
       try {
         const res = await fetch('/api/vouchers', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ pin, clientName, note })
+          body: JSON.stringify({ pin, customCode, clientName, note })
         });
         const json = await res.json();
         if (!json.success) throw new Error(json.error || "Gagal membuat kode aktivasi");
+        if (document.getElementById("voucherCustomCode")) document.getElementById("voucherCustomCode").value = "";
         renderVoucherList(json.vouchers || []);
-        showToast(`Kode Aktivasi Client dibuat: ${json.voucher.code}`);
+        showToast(`Kode Aktivasi Client disimpan: ${json.voucher.code}`);
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function deleteVoucherCode(code) {
+      const pin = document.getElementById("adminPinInput").value.trim();
+      try {
+        const res = await fetch(`/api/vouchers/${encodeURIComponent(code)}`, {
+          method: 'DELETE',
+          headers: { 'x-admin-pin': pin }
+        });
+        const json = await res.json();
+        if (!json.success) throw new Error(json.error || "Gagal menghapus kode");
+        renderVoucherList(json.vouchers || []);
+        showToast(`Kode aktivasi ${code} dihapus.`);
       } catch (err) {
         showToast(err.message, true);
       }
@@ -2147,7 +2238,7 @@
 
     async function loadAdminVouchers() {
       const pin = document.getElementById("adminPinInput").value.trim();
-      if (pin !== "123456") return;
+      if (!isMasterAdminPin(pin)) return;
       try {
         const res = await fetch('/api/vouchers', { headers: { 'x-admin-pin': pin } });
         const json = await res.json();
@@ -2162,13 +2253,37 @@
         box.innerHTML = "";
         return;
       }
-      box.innerHTML = `<div class="font-semibold text-cyan-300">Kode Aktivasi Client Terbaru:</div>` +
-        vouchers.slice(0, 5).map(v => `
-          <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-950/80 border border-white/10">
-            <span><strong class="font-mono-num text-yellow-300">${escapeHtml(v.code)}</strong> &middot; ${escapeHtml(v.clientName)}</span>
-            <span class="${v.usedEventId ? "text-slate-400" : "text-emerald-300 font-bold"}">${v.usedEventId ? "TERPAKAI" : "AKTIF"}</span>
+      box.innerHTML = `<div class="font-semibold text-cyan-300">Kode Aktivasi Client (${vouchers.length}):</div>` +
+        vouchers.slice(0, 8).map(v => `
+          <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-950/80 border border-white/10">
+            <span class="truncate"><strong class="font-mono-num text-yellow-300">${escapeHtml(v.code)}</strong> &middot; ${escapeHtml(v.clientName)}</span>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="${v.usedEventId ? "text-slate-400" : "text-emerald-300 font-bold"}">${v.usedEventId ? "TERPAKAI" : "AKTIF"}</span>
+              <button type="button" onclick="deleteVoucherCode('${escapeHtml(v.code)}')" class="text-rose-300 hover:text-rose-200 font-bold">Hapus</button>
+            </div>
           </div>
         `).join("");
+    }
+
+    function activateCreatedClientEvent(eventId, snapshot) {
+      writeLocalClientEventSnapshot(snapshot);
+      const cfg = snapshot.config;
+      if (!clientEventsCache.some(e => e.eventId === eventId)) {
+        clientEventsCache.push({
+          eventId,
+          tournamentName: cfg.tournamentName,
+          organizer: cfg.organizer,
+          maxPlayer: cfg.maxPlayer,
+          groupCount: cfg.groupCount,
+          isLocalClientEvent: true
+        });
+      }
+      activeEventId = eventId;
+      localStorage.setItem("ef_active_event_id", activeEventId);
+      snapshot.events = mergeAndFilterEvents(tournamentState.events);
+      tournamentState = snapshot;
+      lastStateFingerprint = "";
+      renderAll(true);
     }
 
     async function handleClientCreateEvent(e) {
@@ -2195,11 +2310,8 @@
         if (!json.success) throw new Error(json.error || "Gagal membuat room turnamen client");
 
         closeRequestTournamentModal();
-        activeEventId = json.eventId;
-        localStorage.setItem("ef_active_event_id", activeEventId);
-        lastStateFingerprint = "";
-        await refreshData(true);
-        showToast(`Event client "${payload.tournamentName}" berhasil dibuat di room terpisah!`);
+        activateCreatedClientEvent(json.eventId, json.data);
+        showToast(`Event "${payload.tournamentName}" berhasil dibuat (Status: OPEN ${payload.maxPlayer} Slot)!`);
       } catch (err) {
         showToast(err.message, true);
       } finally {
@@ -2452,31 +2564,40 @@
       if (tournamentState.events && tournamentState.events.length) {
         switcher.innerHTML = tournamentState.events.map(ev =>
           `<option value="${escapeHtml(ev.eventId)}" ${ev.eventId === cfg.eventId ? "selected" : ""}>
-            ${escapeHtml(ev.tournamentName)}
+            ${escapeHtml(ev.tournamentName || ev.eventId)}
           </option>`
         ).join("");
       }
 
-      document.getElementById("phaseBadge").textContent = "PHASE: " + cfg.faseTurnamen;
-      document.getElementById("slotCounter").textContent = `${cfg.registeredCount} / ${cfg.maxPlayer} Player`;
-      document.getElementById("gridCountText").textContent = cfg.registeredCount;
-      document.getElementById("gridMaxText").textContent = cfg.maxPlayer;
-      document.getElementById("organizerLabel").textContent = "By " + cfg.organizer;
+      const regCount = Number(cfg.registeredCount ?? (tournamentState.players || []).length ?? 0);
+      const maxPlr = Number(cfg.maxPlayer || 0);
+      const remSlots = Math.max(0, maxPlr - regCount);
+      const statusNorm = String(cfg.statusPendaftaran || "OPEN").trim().toUpperCase();
+
+      document.getElementById("phaseBadge").textContent = "PHASE: " + (cfg.faseTurnamen || "REGISTRATION");
+      document.getElementById("slotCounter").textContent = `${regCount} / ${maxPlr} Player`;
+      document.getElementById("gridCountText").textContent = regCount;
+      document.getElementById("gridMaxText").textContent = maxPlr;
+      document.getElementById("organizerLabel").textContent = "By " + (cfg.organizer || "Admin");
 
       const ruleText = cfg.groupCount === 0
-        ? `Langsung Knockout · Max ${cfg.maxPlayer} Player`
-        : `${cfg.groupCount} Grup · Top 2 Lolos · ${cfg.legs} Leg`;
+        ? `Langsung Knockout · Max ${maxPlr} Player`
+        : `${cfg.groupCount} Grup · Top 2 Lolos · ${cfg.legs || 1} Leg`;
       document.getElementById("rulesSummaryBadge").textContent = ruleText;
-      document.getElementById("formatFooterText").innerHTML = `Format: <strong class="text-yellow-300">${cfg.maxPlayer} Player &middot; ${ruleText}</strong>`;
+      document.getElementById("formatFooterText").innerHTML = `Format: <strong class="text-yellow-300">${maxPlr} Player &middot; ${ruleText}</strong>`;
 
       const regBadge = document.getElementById("regStatusBadge");
       const btnReg = document.getElementById("btnSubmitRegister");
-      if (cfg.statusPendaftaran === "OPEN" && cfg.remainingSlots > 0) {
-        regBadge.textContent = `OPEN (${cfg.remainingSlots} SLOT)`;
+      if (statusNorm === "OPEN" && remSlots > 0) {
+        regBadge.textContent = `OPEN (${remSlots} SLOT)`;
         regBadge.className = "font-bold text-emerald-300";
         btnReg.disabled = false;
+      } else if (statusNorm !== "OPEN") {
+        regBadge.textContent = "DITUTUP (CLOSED)";
+        regBadge.className = "font-bold text-rose-300";
+        btnReg.disabled = true;
       } else {
-        regBadge.textContent = "DITUTUP / PENUH";
+        regBadge.textContent = `SLOT PENUH (${regCount}/${maxPlr})`;
         regBadge.className = "font-bold text-rose-300";
         btnReg.disabled = true;
       }
@@ -3000,7 +3121,7 @@
       const createBox = document.getElementById("masterCreateEventBox");
       const roleInd = document.getElementById("pinRoleIndicator");
 
-      if (pin === "123456") {
+      if (isMasterAdminPin(pin)) {
         createBox.classList.remove("hidden");
         roleInd.innerHTML = 'Mode terdeteksi: <strong class="text-yellow-300">Admin Utama (Master)</strong> — kendali penuh semua event, sponsor, &amp; kode aktivasi client.';
         loadAdminVouchers();
@@ -3014,6 +3135,18 @@
         roleInd.innerHTML = 'Mode saat ini: <strong class="text-amber-300">Belum isi PIN</strong> — masukkan PIN Admin Utama atau PIN Panitia Event Aktif.';
         if (showFeedback) showToast("Masukkan PIN terlebih dahulu.", true);
       }
+    }
+
+    async function deleteCurrentEventByAdmin() {
+      const pin = document.getElementById("adminPinInput").value.trim();
+      if (!isMasterAdminPin(pin)) {
+        showToast("Hanya Admin Utama yang dapat menghapus event aktif.", true);
+        return;
+      }
+      const currentEvtId = tournamentState.config.eventId;
+      if (!currentEvtId) return;
+      await handleEventAutoCleanup(currentEvtId);
+      closeAdminModal();
     }
 
     function populateAdminPanel() {
@@ -3092,15 +3225,59 @@
     }
 
     async function createNewTournamentEvent(btnEl) {
-      const payload = {
-        tournamentName: document.getElementById("newEvtName").value.trim(),
-        organizer: document.getElementById("newEvtOrganizer").value.trim(),
-        maxPlayer: Number(document.getElementById("newEvtMaxPlayer").value),
-        groupCount: Number(document.getElementById("newEvtGroupCount").value),
-        advancePerGroup: 2,
-        eventPin: document.getElementById("newEvtPin").value.trim()
-      };
-      await adminAction("create_event", payload, btnEl);
+      const pin = document.getElementById("adminPinInput").value.trim();
+      const tournamentName = document.getElementById("newEvtName").value.trim();
+      const organizer = document.getElementById("newEvtOrganizer").value.trim();
+      const maxPlayer = Number(document.getElementById("newEvtMaxPlayer").value) || 16;
+      const groupCount = Number(document.getElementById("newEvtGroupCount").value);
+      const eventPin = document.getElementById("newEvtPin").value.trim();
+
+      if (!isMasterAdminPin(pin)) {
+        showToast("Hanya Admin Utama (Master PIN) yang dapat membuat room turnamen baru.", true);
+        return;
+      }
+      if (!tournamentName || !organizer || !eventPin) {
+        showToast("Isi Nama Turnamen, Penyelenggara, dan PIN Panitia terlebih dahulu.", true);
+        return;
+      }
+
+      const orig = btnEl ? btnEl.textContent : "";
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = "MEMBUAT ROOM...";
+      }
+
+      try {
+        const res = await fetch('/api/client-events', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            masterPin: pin,
+            tournamentName,
+            organizer,
+            maxPlayer,
+            groupCount: Number.isNaN(groupCount) ? 4 : groupCount,
+            eventPin
+          })
+        });
+        const json = await res.json();
+        if (!json.success) throw new Error(json.error || "Gagal membuat room turnamen baru");
+
+        document.getElementById("newEvtName").value = "";
+        document.getElementById("newEvtOrganizer").value = "";
+        document.getElementById("newEvtPin").value = "";
+
+        activateCreatedClientEvent(json.eventId, json.data);
+        closeAdminModal();
+        showToast(`Event "${tournamentName}" berhasil dibuat & aktif (OPEN ${maxPlayer} Slot)!`);
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.textContent = orig;
+        }
+      }
     }
 
     async function adminAction(action, extra = {}, btnEl = null) {

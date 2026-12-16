@@ -10,9 +10,18 @@ import { WebSocketServer } from 'ws';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const MASTER_PIN = '123456';
+const MASTER_PINS = new Set(['123456', '303010']);
+const PIN_TOKEN_SECRET = process.env.SESSION_SECRET || 'efootball-hub-qidamz-303010';
 const PORT = Number(process.env.PORT) || 3000;
 const IS_VERCEL = Boolean(process.env.VERCEL);
+
+function isMasterPin(pin) {
+  return MASTER_PINS.has(String(pin || '').trim());
+}
+
+function signEventPinToken(eventId, eventPin) {
+  return crypto.createHmac('sha256', PIN_TOKEN_SECRET).update(`${eventId}:${eventPin}`).digest('hex');
+}
 
 function resolveDataDir() {
   if (IS_VERCEL) {
@@ -140,11 +149,12 @@ function classifyClubRegion(filename) {
 function isValidAdminPin(pin, eventId) {
   const cleanPin = String(pin || '').trim();
   if (!cleanPin) return false;
-  if (cleanPin === MASTER_PIN) return true;
+  if (isMasterPin(cleanPin)) return true;
   if (eventId) {
     const clientEvt = store.clientEvents.find(e => e.eventId === eventId);
-    if (clientEvt && clientEvt.eventPin && clientEvt.eventPin === cleanPin) {
-      return true;
+    if (clientEvt) {
+      if (clientEvt.eventPin && clientEvt.eventPin === cleanPin) return true;
+      if (clientEvt.pinToken && signEventPinToken(eventId, cleanPin) === clientEvt.pinToken) return true;
     }
   }
   return false;
@@ -227,7 +237,8 @@ function buildClientEventSnapshot(evt) {
       liveYoutubeId: evt.liveUrl || '',
       hasLiveStream: Boolean(evt.liveUrl),
       saweriaUrl: 'https://saweria.co/qidamz',
-      isLocalClientEvent: true
+      isLocalClientEvent: true,
+      pinToken: evt.pinToken || (evt.eventPin ? signEventPinToken(evt.eventId, evt.eventPin) : '')
     },
     players: evt.players || [],
     takenClubs: (evt.players || []).map(p => String(p.namaKlub || '').trim().toLowerCase()),
@@ -303,7 +314,7 @@ app.get('/api/sponsors', (req, res) => {
 
 app.post('/api/sponsors', (req, res) => {
   const { pin, eventId, sponsorName, tagline, targetUrl, confirmNote, imageDataUrl } = req.body || {};
-  if (!isValidAdminPin(pin, eventId) || String(pin || '').trim() !== MASTER_PIN) {
+  if (!isMasterPin(pin)) {
     return res.status(403).json({ success: false, error: 'Hanya Admin Utama (Master PIN) yang dapat menginput & upload foto sponsor.' });
   }
   if (!sponsorName || !imageDataUrl) {
@@ -346,7 +357,7 @@ app.post('/api/sponsors', (req, res) => {
 
 app.delete('/api/sponsors/:id', (req, res) => {
   const pin = req.headers['x-admin-pin'] || (req.body && req.body.pin);
-  if (String(pin || '').trim() !== MASTER_PIN) {
+  if (!isMasterPin(pin)) {
     return res.status(403).json({ success: false, error: 'Hanya Admin Utama yang dapat menghapus highlight sponsor.' });
   }
   const { id } = req.params;
@@ -396,18 +407,32 @@ app.post('/api/live-config', (req, res) => {
 
 app.get('/api/vouchers', (req, res) => {
   const pin = String(req.headers['x-admin-pin'] || '').trim();
-  if (pin !== MASTER_PIN) {
+  if (!isMasterPin(pin)) {
     return res.status(403).json({ success: false, error: 'Hanya Admin Utama.' });
   }
   res.json({ success: true, vouchers: store.vouchers });
 });
 
 app.post('/api/vouchers', (req, res) => {
-  const { pin, clientName, note } = req.body || {};
-  if (String(pin || '').trim() !== MASTER_PIN) {
+  const { pin, customCode, clientName, note } = req.body || {};
+  if (!isMasterPin(pin)) {
     return res.status(403).json({ success: false, error: 'Hanya Admin Utama yang dapat membuat kode aktivasi client.' });
   }
-  const code = 'EF-' + crypto.randomBytes(3).toString('hex').toUpperCase();
+
+  let code = '';
+  const rawCustom = String(customCode || '').trim().toUpperCase().replace(/\s+/g, '-');
+  if (rawCustom) {
+    if (!/^[A-Z0-9_-]{3,32}$/.test(rawCustom)) {
+      return res.status(400).json({ success: false, error: 'Kode aktivasi kustom minimal 3 karakter (hanya huruf, angka, - atau _).' });
+    }
+    if (store.vouchers.some(v => v.code === rawCustom && !v.usedEventId)) {
+      return res.status(400).json({ success: false, error: `Kode aktivasi "${rawCustom}" masih aktif. Gunakan kode lain.` });
+    }
+    code = rawCustom;
+  } else {
+    code = 'EF-' + crypto.randomBytes(3).toString('hex').toUpperCase();
+  }
+
   const voucher = {
     code,
     clientName: String(clientName || 'Client Turnamen').trim(),
@@ -418,6 +443,17 @@ app.post('/api/vouchers', (req, res) => {
   store.vouchers.unshift(voucher);
   saveStore();
   res.json({ success: true, voucher, vouchers: store.vouchers });
+});
+
+app.delete('/api/vouchers/:code', (req, res) => {
+  const pin = String(req.headers['x-admin-pin'] || (req.body && req.body.pin) || '').trim();
+  if (!isMasterPin(pin)) {
+    return res.status(403).json({ success: false, error: 'Hanya Admin Utama yang dapat menghapus kode aktivasi.' });
+  }
+  const targetCode = String(req.params.code || '').trim().toUpperCase();
+  store.vouchers = store.vouchers.filter(v => v.code !== targetCode);
+  saveStore();
+  res.json({ success: true, vouchers: store.vouchers });
 });
 
 app.get('/api/client-events', (req, res) => {
@@ -444,8 +480,8 @@ app.get('/api/client-events/:eventId', (req, res) => {
 
 app.post('/api/client-events', (req, res) => {
   const { voucherCode, masterPin, tournamentName, organizer, maxPlayer, groupCount, eventPin } = req.body || {};
-  const isMaster = String(masterPin || '').trim() === MASTER_PIN;
   const cleanVoucher = String(voucherCode || '').trim().toUpperCase();
+  const isMaster = isMasterPin(masterPin) || isMasterPin(cleanVoucher);
 
   let matchedVoucher = null;
   if (!isMaster) {
@@ -453,7 +489,7 @@ app.post('/api/client-events', (req, res) => {
     if (!matchedVoucher) {
       return res.status(403).json({
         success: false,
-        error: 'Kode Aktivasi Donasi tidak valid atau sudah dipakai. Silakan donate Saweria / chat Admin 089610949350 terlebih dahulu.'
+        error: 'Kode Aktivasi Donasi tidak valid atau sudah dipakai. Silakan minta kode ke Admin (089610949350) / donate Saweria terlebih dahulu.'
       });
     }
   }
@@ -463,6 +499,7 @@ app.post('/api/client-events', (req, res) => {
   }
 
   const eventId = 'EVT-CLIENT-' + crypto.randomBytes(3).toString('hex').toUpperCase();
+  const cleanEventPin = String(eventPin).trim();
   const newEvt = {
     eventId,
     tournamentName: String(tournamentName).trim(),
@@ -474,7 +511,8 @@ app.post('/api/client-events', (req, res) => {
     ptsWin: 3,
     ptsDraw: 1,
     ptsLoss: 0,
-    eventPin: String(eventPin).trim(),
+    eventPin: cleanEventPin,
+    pinToken: signEventPinToken(eventId, cleanEventPin),
     livePlatform: 'tiktok',
     liveUrl: '',
     liveTitle: `${String(tournamentName).trim()} Live`,
@@ -498,10 +536,44 @@ app.post('/api/client-events', (req, res) => {
 
 app.post('/api/client-events/:eventId/action', (req, res) => {
   const { eventId } = req.params;
-  const evt = store.clientEvents.find(e => e.eventId === eventId);
+  const body = req.body || {};
+  let evt = store.clientEvents.find(e => e.eventId === eventId);
+
+  if (!evt && IS_VERCEL && body.rehydrateSnapshot && !store.deletedEventIds.includes(eventId)) {
+    const snap = body.rehydrateSnapshot;
+    const sc = snap.config || {};
+    if (sc.eventId === eventId) {
+      evt = {
+        eventId,
+        tournamentName: sc.tournamentName || 'Turnamen Client',
+        organizer: sc.organizer || 'Panitia',
+        maxPlayer: Number(sc.maxPlayer) || 16,
+        groupCount: Number(sc.groupCount ?? 4),
+        advancePerGroup: 2,
+        legs: Number(sc.legs) || 1,
+        ptsWin: Number(sc.ptsWin ?? 3),
+        ptsDraw: Number(sc.ptsDraw ?? 1),
+        ptsLoss: Number(sc.ptsLoss ?? 0),
+        eventPin: '',
+        pinToken: String(sc.pinToken || ''),
+        livePlatform: sc.livePlatform || 'tiktok',
+        liveUrl: sc.liveUrl || '',
+        liveTitle: sc.liveTitle || 'Live Match Arena',
+        liveLocked: sc.liveLocked !== false,
+        vipAccessCode: sc.vipAccessCode || '',
+        statusPendaftaran: sc.statusPendaftaran || 'OPEN',
+        faseTurnamen: sc.faseTurnamen || 'REGISTRATION',
+        players: Array.isArray(snap.players) ? snap.players : [],
+        groupMatches: Array.isArray(snap.groupMatches) ? snap.groupMatches : [],
+        knockoutMatches: Array.isArray(snap.knockoutMatches) ? snap.knockoutMatches : [],
+        createdAt: new Date().toISOString()
+      };
+      store.clientEvents.push(evt);
+    }
+  }
+
   if (!evt) return res.status(404).json({ success: false, error: 'Event tidak ditemukan.' });
 
-  const body = req.body || {};
   const action = body.action;
 
   if (action === 'register') {
