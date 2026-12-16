@@ -479,7 +479,7 @@ app.get('/api/client-events/:eventId', (req, res) => {
 });
 
 app.post('/api/client-events', (req, res) => {
-  const { voucherCode, masterPin, tournamentName, organizer, maxPlayer, groupCount, eventPin } = req.body || {};
+  const { voucherCode, masterPin, tournamentName, organizer, maxPlayer, groupCount, legs, eventPin } = req.body || {};
   const cleanVoucher = String(voucherCode || '').trim().toUpperCase();
   const isMaster = isMasterPin(masterPin) || isMasterPin(cleanVoucher);
 
@@ -498,6 +498,13 @@ app.post('/api/client-events', (req, res) => {
     return res.status(400).json({ success: false, error: 'Nama turnamen, penyelenggara, dan PIN panitia wajib diisi.' });
   }
 
+  const parsedGroupCount = groupCount === undefined || groupCount === null || groupCount === ''
+    ? 4
+    : Number(groupCount);
+  const safeGroupCount = Number.isFinite(parsedGroupCount) ? Math.max(0, Math.min(16, parsedGroupCount)) : 4;
+  const parsedLegs = Number(legs);
+  const safeLegs = Number.isFinite(parsedLegs) && parsedLegs >= 1 ? Math.min(2, parsedLegs) : 1;
+
   const eventId = 'EVT-CLIENT-' + crypto.randomBytes(3).toString('hex').toUpperCase();
   const cleanEventPin = String(eventPin).trim();
   const newEvt = {
@@ -505,9 +512,9 @@ app.post('/api/client-events', (req, res) => {
     tournamentName: String(tournamentName).trim(),
     organizer: String(organizer).trim(),
     maxPlayer: Math.max(2, Math.min(128, Number(maxPlayer) || 16)),
-    groupCount: Math.max(0, Math.min(16, Number(groupCount) ?? 4)),
+    groupCount: safeGroupCount,
     advancePerGroup: 2,
-    legs: 1,
+    legs: safeLegs,
     ptsWin: 3,
     ptsDraw: 1,
     ptsLoss: 0,

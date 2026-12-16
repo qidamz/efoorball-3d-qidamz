@@ -1,6 +1,276 @@
 {
   "sponsors": [],
-  "clientEvents": [],
+  "clientEvents": [
+    {
+      "eventId": "EVT-CLIENT-854C20",
+      "tournamentName": "Test 3D Draw Cup",
+      "organizer": "QA",
+      "maxPlayer": 16,
+      "groupCount": null,
+      "advancePerGroup": 2,
+      "legs": 1,
+      "ptsWin": 3,
+      "ptsDraw": 1,
+      "ptsLoss": 0,
+      "eventPin": "303010",
+      "pinToken": "f97fbc947dc177a231b8d673f07ce7a271104910957cf5038a4e786b4726e6f0",
+      "livePlatform": "tiktok",
+      "liveUrl": "",
+      "liveTitle": "Test 3D Draw Cup Live",
+      "liveLocked": true,
+      "vipAccessCode": "VIP3396",
+      "statusPendaftaran": "CLOSED",
+      "faseTurnamen": "GROUP_STAGE",
+      "players": [
+        {
+          "playerId": "PLR-001",
+          "namaPlayer": "Player 1",
+          "noWa": "08123456781",
+          "namaKlub": "Club 1",
+          "playstyle": "Quick Counter",
+          "avatar3d": "efootball_player_3d.glb",
+          "logoKlub": "logos/arsenal.png"
+        },
+        {
+          "playerId": "PLR-002",
+          "namaPlayer": "Player 2",
+          "noWa": "08123456782",
+          "namaKlub": "Club 2",
+          "playstyle": "Quick Counter",
+          "avatar3d": "efootball_player_3d.glb",
+          "logoKlub": "logos/arsenal.png"
+        },
+        {
+          "playerId": "PLR-005",
+          "namaPlayer": "Player 5",
+          "noWa": "08123456785",
+          "namaKlub": "Club 5",
+          "playstyle": "Quick Counter",
+          "avatar3d": "efootball_player_3d.glb",
+          "logoKlub": "logos/arsenal.png"
+        },
+        {
+          "playerId": "PLR-003",
+          "namaPlayer": "Player 3",
+          "noWa": "08123456783",
+          "namaKlub": "Club 3",
+          "playstyle": "Quick Counter",
+          "avatar3d": "efootball_player_3d.glb",
+          "logoKlub": "logos/arsenal.png"
+        },
+        {
+          "playerId": "PLR-004",
+          "namaPlayer": "Player 4",
+          "noWa": "08123456784",
+          "namaKlub": "Club 4",
+          "playstyle": "Quick Counter",
+          "avatar3d": "efootball_player_3d.glb",
+          "logoKlub": "logos/arsenal.png"
+        },
+        {
+          "playerId": "PLR-006",
+          "namaPlayer": "Player 6",
+          "noWa": "08123456786",
+          "namaKlub": "Club 6",
+          "playstyle": "Quick Counter",
+          "avatar3d": "efootball_player_3d.glb",
+          "logoKlub": "logos/arsenal.png"
+        },
+        {
+          "playerId": "PLR-008",
+          "namaPlayer": "Player 8",
+          "noWa": "08123456788",
+          "namaKlub": "Club 8",
+          "playstyle": "Quick Counter",
+          "avatar3d": "efootball_player_3d.glb",
+          "logoKlub": "logos/arsenal.png"
+        },
+        {
+          "playerId": "PLR-007",
+          "namaPlayer": "Player 7",
+          "noWa": "08123456787",
+          "namaKlub": "Club 7",
+          "playstyle": "Quick Counter",
+          "avatar3d": "efootball_player_3d.glb",
+          "logoKlub": "logos/arsenal.png"
+        }
+      ],
+      "groupMatches": [],
+      "knockoutMatches": [],
+      "createdAt": "2026-12-16T16:21:35.415Z"
+    },
+    {
+      "eventId": "EVT-CLIENT-58A13F",
+      "tournamentName": "Test 3D Draw Cup",
+      "organizer": "QA",
+      "maxPlayer": 16,
+      "groupCount": 4,
+      "advancePerGroup": 2,
+      "legs": 1,
+      "ptsWin": 3,
+      "ptsDraw": 1,
+      "ptsLoss": 0,
+      "eventPin": "303010",
+      "pinToken": "a5c7e9e3f05ab7b7a93fe7f49b45ad42724b3386dab32032731f0e684e70210b",
+      "livePlatform": "tiktok",
+      "liveUrl": "",
+      "liveTitle": "Test 3D Draw Cup Live",
+      "liveLocked": true,
+      "vipAccessCode": "VIP0C8B",
+      "statusPendaftaran": "CLOSED",
+      "faseTurnamen": "GROUP_STAGE",
+      "players": [
+        {
+          "playerId": "PLR-008",
+          "namaPlayer": "Player 8",
+          "noWa": "08123456788",
+          "namaKlub": "Club 8",
+          "playstyle": "Quick Counter",
+          "avatar3d": "efootball_player_3d.glb",
+          "logoKlub": "logos/arsenal.png",
+          "grup": "A"
+        },
+        {
+          "playerId": "PLR-004",
+          "namaPlayer": "Player 4",
+          "noWa": "08123456784",
+          "namaKlub": "Club 4",
+          "playstyle": "Quick Counter",
+          "avatar3d": "efootball_player_3d.glb",
+          "logoKlub": "logos/arsenal.png",
+          "grup": "B"
+        },
+        {
+          "playerId": "PLR-003",
+          "namaPlayer": "Player 3",
+          "noWa": "08123456783",
+          "namaKlub": "Club 3",
+          "playstyle": "Quick Counter",
+          "avatar3d": "efootball_player_3d.glb",
+          "logoKlub": "logos/arsenal.png",
+          "grup": "C"
+        },
+        {
+          "playerId": "PLR-002",
+          "namaPlayer": "Player 2",
+          "noWa": "08123456782",
+          "namaKlub": "Club 2",
+          "playstyle": "Quick Counter",
+          "avatar3d": "efootball_player_3d.glb",
+          "logoKlub": "logos/arsenal.png",
+          "grup": "D"
+        },
+        {
+          "playerId": "PLR-001",
+          "namaPlayer": "Player 1",
+          "noWa": "08123456781",
+          "namaKlub": "Club 1",
+          "playstyle": "Quick Counter",
+          "avatar3d": "efootball_player_3d.glb",
+          "logoKlub": "logos/arsenal.png",
+          "grup": "A"
+        },
+        {
+          "playerId": "PLR-005",
+          "namaPlayer": "Player 5",
+          "noWa": "08123456785",
+          "namaKlub": "Club 5",
+          "playstyle": "Quick Counter",
+          "avatar3d": "efootball_player_3d.glb",
+          "logoKlub": "logos/arsenal.png",
+          "grup": "B"
+        },
+        {
+          "playerId": "PLR-006",
+          "namaPlayer": "Player 6",
+          "noWa": "08123456786",
+          "namaKlub": "Club 6",
+          "playstyle": "Quick Counter",
+          "avatar3d": "efootball_player_3d.glb",
+          "logoKlub": "logos/arsenal.png",
+          "grup": "C"
+        },
+        {
+          "playerId": "PLR-007",
+          "namaPlayer": "Player 7",
+          "noWa": "08123456787",
+          "namaKlub": "Club 7",
+          "playstyle": "Quick Counter",
+          "avatar3d": "efootball_player_3d.glb",
+          "logoKlub": "logos/arsenal.png",
+          "grup": "D"
+        }
+      ],
+      "groupMatches": [
+        {
+          "rowIndex": 1,
+          "matchId": "G-001",
+          "grup": "A",
+          "leg": 1,
+          "player1Id": "PLR-008",
+          "player1": "Player 8",
+          "klub1": "Club 8",
+          "player2Id": "PLR-001",
+          "player2": "Player 1",
+          "klub2": "Club 1",
+          "skor1": null,
+          "skor2": null,
+          "status": "SCHEDULED",
+          "tanggal": "2026-12-16"
+        },
+        {
+          "rowIndex": 2,
+          "matchId": "G-002",
+          "grup": "B",
+          "leg": 1,
+          "player1Id": "PLR-004",
+          "player1": "Player 4",
+          "klub1": "Club 4",
+          "player2Id": "PLR-005",
+          "player2": "Player 5",
+          "klub2": "Club 5",
+          "skor1": null,
+          "skor2": null,
+          "status": "SCHEDULED",
+          "tanggal": "2026-12-16"
+        },
+        {
+          "rowIndex": 3,
+          "matchId": "G-003",
+          "grup": "C",
+          "leg": 1,
+          "player1Id": "PLR-003",
+          "player1": "Player 3",
+          "klub1": "Club 3",
+          "player2Id": "PLR-006",
+          "player2": "Player 6",
+          "klub2": "Club 6",
+          "skor1": null,
+          "skor2": null,
+          "status": "SCHEDULED",
+          "tanggal": "2026-12-16"
+        },
+        {
+          "rowIndex": 4,
+          "matchId": "G-004",
+          "grup": "D",
+          "leg": 1,
+          "player1Id": "PLR-002",
+          "player1": "Player 2",
+          "klub1": "Club 2",
+          "player2Id": "PLR-007",
+          "player2": "Player 7",
+          "klub2": "Club 7",
+          "skor1": null,
+          "skor2": null,
+          "status": "SCHEDULED",
+          "tanggal": "2026-12-16"
+        }
+      ],
+      "knockoutMatches": [],
+      "createdAt": "2026-12-16T16:23:02.909Z"
+    }
+  ],
   "vouchers": [],
   "deletedEventIds": [
     "EVT-CLIENT-917C31",

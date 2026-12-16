@@ -8,7 +8,7 @@ const __dirname = path.dirname(__filename);
 const distDir = path.join(__dirname, 'dist');
 
 // 1. Syntax check JS files
-for (const file of ['server.js', 'trophy3d.js', 'live_webrtc.js', 'api/index.js']) {
+for (const file of ['server.js', 'trophy3d.js', 'draw3d.js', 'live_webrtc.js', 'api/index.js']) {
   const fullPath = path.join(__dirname, file);
   if (fs.existsSync(fullPath)) {
     execSync(`node --check "${fullPath}"`, { stdio: 'inherit' });

@@ -655,6 +655,15 @@
           <p class="text-xs text-blue-100/80">
             2 tim teratas setiap grup lolos ke Babak Gugur &middot; Poin sama ditentukan murni dari Agregat / Selisih Gol (GD)
           </p>
+          <div class="pt-2 flex flex-wrap items-center justify-center gap-2.5">
+            <button id="btnOpenGroupDraw3D" type="button" onclick="openGroupDraw3DModal()"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl ef-btn-yellow text-xs uppercase tracking-wider shadow-lg hover:brightness-105 transition">
+              <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polygon points="5,3 19,12 5,21" fill="currentColor" stroke="none"></polygon>
+              </svg>
+              <span>Putar Animasi 3D Drawing</span>
+            </button>
+          </div>
         </div>
 
         <div id="uclGroupDrawBoard" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-7 gap-y-8"></div>
@@ -1076,9 +1085,71 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL 3D DRAWING FASE GRUP (GACHA EFOOTBALL) ==================== -->
+  <div id="draw3dModal" class="hidden fixed inset-0 z-50 bg-[#030712] flex flex-col">
+    <div class="px-4 sm:px-6 py-3 border-b border-white/10 bg-[#060b19] flex items-center justify-between gap-3 shrink-0">
+      <div class="min-w-0">
+        <div class="text-[10px] uppercase tracking-[0.22em] text-cyan-300 font-bold">Official 3D Group Draw &bull; Transparent &amp; Fair Play</div>
+        <h3 id="draw3dModalTitle" class="font-display text-lg sm:text-xl font-bold uppercase text-yellow-300 truncate">
+          3D Stadium Group Drawing
+        </h3>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="draw3dProgressBadge" class="hidden sm:inline-flex items-center px-3 py-1 rounded-lg bg-slate-900 border border-cyan-400/30 text-xs font-semibold text-cyan-200">
+          Menyiapkan Stage 3D...
+        </div>
+        <button type="button" onclick="closeGroupDraw3DModal()"
+          class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold uppercase">
+          Tutup
+        </button>
+      </div>
+    </div>
+
+    <div class="relative flex-1 min-h-0 w-full bg-[#030712]">
+      <div id="draw3dContainer" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+      <div id="draw3dMobileStatus" class="sm:hidden absolute top-2.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-lg bg-[#060b19] border border-cyan-400/35 text-[11px] font-semibold text-cyan-200 whitespace-nowrap pointer-events-none">
+        Menyiapkan Stage 3D...
+      </div>
+    </div>
+
+    <div class="px-4 sm:px-6 py-3 border-t border-white/10 bg-[#060b19] shrink-0 space-y-2">
+      <div id="draw3dGroupChips" class="flex flex-wrap items-center justify-center gap-1.5"></div>
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <button id="btnDraw3dPause" type="button" onclick="toggleDraw3dPause()"
+          class="px-3.5 py-1.5 rounded-lg ef-btn-yellow text-xs uppercase">
+          Pause
+        </button>
+        <div class="inline-flex rounded-lg overflow-hidden border border-white/15 bg-slate-900">
+          <button type="button" data-draw-speed="1" onclick="setDraw3dSpeed(1)" class="draw3d-speed-btn px-2.5 py-1.5 text-xs font-bold bg-cyan-400 text-slate-950">1x</button>
+          <button type="button" data-draw-speed="2" onclick="setDraw3dSpeed(2)" class="draw3d-speed-btn px-2.5 py-1.5 text-xs font-bold text-slate-300 hover:bg-white/10">2x</button>
+          <button type="button" data-draw-speed="3" onclick="setDraw3dSpeed(3)" class="draw3d-speed-btn px-2.5 py-1.5 text-xs font-bold text-slate-300 hover:bg-white/10">3x</button>
+        </div>
+        <button type="button" onclick="nextDraw3dPick()"
+          class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold uppercase">
+          Next Pick &rsaquo;|
+        </button>
+        <button type="button" onclick="replayDraw3dAnimation()"
+          class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-cyan-200 text-xs font-bold uppercase">
+          Replay Ulang
+        </button>
+        <button id="btnDraw3dSound" type="button" onclick="toggleDraw3dSound()"
+          class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-emerald-300 text-xs font-bold uppercase">
+          SFX: ON
+        </button>
+        <button type="button" onclick="skipDraw3dToBoard()"
+          class="px-3.5 py-1.5 rounded-lg ef-btn-magenta text-xs uppercase">
+          Lihat Bagan &rarr;
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import { initEfootballTrophy3D } from './trophy3d.js';
+    import { createGroupDrawTheater } from './draw3d.js';
     import { createLiveShareController } from './live_webrtc.js';
+
+    window.__createGroupDrawTheater = createGroupDrawTheater;
 
     const trophyCtrl = initEfootballTrophy3D(
       document.getElementById('trophy3dContainer'),
@@ -2806,6 +2877,7 @@
     function normalizeLogoPath(rawLogo) {
       const clean = String(rawLogo || "").trim();
       if (!clean) return "";
+      if (/^(https?:|data:|blob:|\.\/|\/)/i.test(clean)) return clean;
       return clean.indexOf("/") === -1 ? "logos/" + clean : clean;
     }
 
@@ -3297,6 +3369,11 @@
       try {
         const res = await postAction(action, { pin, ...extra });
         showToast(res.message || "Aksi berhasil!");
+        if (action === "draw_groups" && Number(tournamentState.config.groupCount || 0) > 0 && (tournamentState.players || []).some(p => p.grup)) {
+          closeAdminModal();
+          switchTab("standings");
+          setTimeout(() => openGroupDraw3DModal(), 180);
+        }
       } catch (err) {
         showToast(err.message, true);
       } finally {
@@ -3578,6 +3655,214 @@
           </div>
         `;
       }).join("");
+    }
+
+    // ==================== 3D GACHA GROUP DRAWING MODAL ====================
+    let draw3dCtrl = null;
+    let draw3dSoundOn = true;
+    let draw3dCurrentSpeed = 1;
+    let draw3dActiveGroupsCache = [];
+
+    function toFetchableLogoUrl(rawLogo, clubName, playerName) {
+      const resolved = rawLogo ? normalizeLogoPath(rawLogo) : getClubLogoPath(clubName, playerName);
+      if (!resolved) return "";
+      if (/^(https?:|data:|blob:|\.\/|\/)/i.test(resolved)) return resolved;
+      return "./" + resolved;
+    }
+
+    function buildDraw3dGroupsFromState() {
+      const cfg = tournamentState.config || {};
+      const groupCount = Number(cfg.groupCount || 0);
+      const players = tournamentState.players || [];
+      const groupMap = new Map();
+
+      for (let i = 0; i < groupCount; i++) {
+        groupMap.set(String.fromCharCode(65 + i), []);
+      }
+
+      players.forEach(p => {
+        const grp = String(p.grup || "").trim().toUpperCase();
+        if (!grp) return;
+        if (!groupMap.has(grp)) groupMap.set(grp, []);
+        groupMap.get(grp).push({
+          playerName: p.namaPlayer || "Player",
+          clubName: p.namaKlub || p.namaPlayer || "Club",
+          playstyle: p.playstyle || "Quick Counter",
+          logoUrl: toFetchableLogoUrl(p.logoKlub, p.namaKlub, p.namaPlayer)
+        });
+      });
+
+      // Fallback from standings if players list lacks grup
+      if (Array.from(groupMap.values()).every(arr => arr.length === 0)) {
+        (tournamentState.standings || []).forEach(s => {
+          const grp = String(s.grup || "").trim().toUpperCase();
+          if (!grp) return;
+          if (!groupMap.has(grp)) groupMap.set(grp, []);
+          groupMap.get(grp).push({
+            playerName: s.namaPlayer || "Player",
+            clubName: s.namaKlub || s.namaPlayer || "Club",
+            playstyle: "Quick Counter",
+            logoUrl: toFetchableLogoUrl("", s.namaKlub, s.namaPlayer)
+          });
+        });
+      }
+
+      return Array.from(groupMap.entries())
+        .filter(([, items]) => items.length > 0)
+        .sort((a, b) => a[0].localeCompare(b[0]))
+        .map(([group, items]) => ({ group, items }));
+    }
+
+    function renderDraw3dGroupChips(groups, activeGroup, isDone = false) {
+      const chipsEl = document.getElementById("draw3dGroupChips");
+      if (!chipsEl) return;
+      const activeIdx = groups.findIndex(g => g.group === activeGroup);
+      chipsEl.innerHTML = groups.map((g, idx) => {
+        const completed = isDone || (activeIdx !== -1 && idx < activeIdx);
+        const current = !isDone && g.group === activeGroup;
+        const cls = current
+          ? "bg-yellow-300 text-slate-950 border-yellow-200 font-bold"
+          : completed
+            ? "bg-emerald-500/20 text-emerald-200 border-emerald-400/40 font-semibold"
+            : "bg-slate-900 text-slate-400 border-white/10 font-semibold";
+        return `<span class="px-2.5 py-0.5 rounded-md border text-[11px] uppercase tracking-wider ${cls}">GRUP ${escapeHtml(g.group)} (${g.items.length})</span>`;
+      }).join("");
+    }
+
+    function updateDraw3dHudStatus(info) {
+      const badgeEl = document.getElementById("draw3dProgressBadge");
+      const mobileEl = document.getElementById("draw3dMobileStatus");
+      const pauseBtn = document.getElementById("btnDraw3dPause");
+      if (pauseBtn) {
+        pauseBtn.textContent = info.paused ? "Lanjutkan" : "Pause";
+      }
+
+      let statusText = "Menyiapkan Stage 3D...";
+      if (info.phase === "done") {
+        statusText = `Drawing Selesai (${info.total}/${info.total} Tim)`;
+      } else if (info.activePick) {
+        const phaseTxt = info.phase === "spin" ? "Mengundi Bola" : "Terpilih";
+        statusText = `GRUP ${info.activePick.group} • Slot ${info.activePick.slotIndex + 1} (${info.index}/${info.total}) — ${phaseTxt}`;
+      }
+
+      if (badgeEl) badgeEl.textContent = statusText;
+      if (mobileEl) mobileEl.textContent = statusText;
+      renderDraw3dGroupChips(
+        draw3dActiveGroupsCache,
+        info.activePick ? info.activePick.group : "",
+        info.phase === "done"
+      );
+    }
+
+    function openGroupDraw3DModal() {
+      const cfg = tournamentState.config || {};
+      if (Number(cfg.groupCount || 0) === 0) {
+        showToast("Turnamen ini memakai format Langsung Knockout (tanpa fase grup).", true);
+        return;
+      }
+
+      const groups = buildDraw3dGroupsFromState();
+      if (!groups.length) {
+        showToast("Belum ada hasil drawing grup. Admin dapat menekan Acak Grup & Jadwal terlebih dahulu.", true);
+        return;
+      }
+
+      if (typeof window.__createGroupDrawTheater !== "function") {
+        showToast("Engine animasi 3D sedang dimuat, coba sesaat lagi.", true);
+        return;
+      }
+
+      if (draw3dCtrl) {
+        draw3dCtrl.dispose();
+        draw3dCtrl = null;
+      }
+
+      draw3dActiveGroupsCache = groups;
+      const modal = document.getElementById("draw3dModal");
+      const titleEl = document.getElementById("draw3dModalTitle");
+      const container = document.getElementById("draw3dContainer");
+      if (!modal || !container) return;
+
+      if (titleEl) {
+        titleEl.textContent = `3D Group Drawing — ${cfg.tournamentName || "eFootball Championship"}`;
+      }
+
+      modal.classList.remove("hidden");
+      document.body.classList.add("overflow-hidden");
+      renderDraw3dGroupChips(groups, groups[0].group, false);
+
+      requestAnimationFrame(() => {
+        if (modal.classList.contains("hidden")) return;
+        draw3dCtrl = window.__createGroupDrawTheater(container, {
+          tournamentName: cfg.tournamentName || "eFootball Championship",
+          groups,
+          onProgress: updateDraw3dHudStatus,
+          onComplete: () => {
+            showToast("Drawing 3D Fase Grup A–" + groups[groups.length - 1].group + " selesai!");
+          }
+        });
+        if (!draw3dCtrl) {
+          showToast("WebGL tidak tersedia di perangkat ini untuk animasi 3D drawing.", true);
+          return;
+        }
+        if (draw3dCurrentSpeed !== 1) draw3dCtrl.setSpeed(draw3dCurrentSpeed);
+        if (!draw3dSoundOn) {
+          const isNowOn = draw3dCtrl.toggleSound();
+          if (isNowOn) draw3dCtrl.toggleSound();
+        }
+      });
+    }
+
+    function closeGroupDraw3DModal() {
+      const modal = document.getElementById("draw3dModal");
+      if (draw3dCtrl) {
+        draw3dCtrl.dispose();
+        draw3dCtrl = null;
+      }
+      if (modal) modal.classList.add("hidden");
+      document.body.classList.remove("overflow-hidden");
+    }
+
+    function toggleDraw3dPause() {
+      if (!draw3dCtrl) return;
+      draw3dCtrl.togglePause();
+    }
+
+    function setDraw3dSpeed(mult) {
+      draw3dCurrentSpeed = Number(mult) || 1;
+      document.querySelectorAll(".draw3d-speed-btn").forEach(btn => {
+        const val = Number(btn.getAttribute("data-draw-speed") || "1");
+        btn.className = val === draw3dCurrentSpeed
+          ? "draw3d-speed-btn px-2.5 py-1.5 text-xs font-bold bg-cyan-400 text-slate-950"
+          : "draw3d-speed-btn px-2.5 py-1.5 text-xs font-bold text-slate-300 hover:bg-white/10";
+      });
+      if (draw3dCtrl) draw3dCtrl.setSpeed(draw3dCurrentSpeed);
+    }
+
+    function nextDraw3dPick() {
+      if (draw3dCtrl) draw3dCtrl.nextPick();
+    }
+
+    function replayDraw3dAnimation() {
+      if (draw3dCtrl) draw3dCtrl.replay();
+    }
+
+    function toggleDraw3dSound() {
+      if (!draw3dCtrl) return;
+      draw3dSoundOn = draw3dCtrl.toggleSound();
+      const btn = document.getElementById("btnDraw3dSound");
+      if (btn) {
+        btn.textContent = draw3dSoundOn ? "SFX: ON" : "SFX: OFF";
+        btn.className = draw3dSoundOn
+          ? "px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-emerald-300 text-xs font-bold uppercase"
+          : "px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-400 text-xs font-bold uppercase";
+      }
+    }
+
+    function skipDraw3dToBoard() {
+      if (draw3dCtrl) draw3dCtrl.skipToEnd();
+      closeGroupDraw3DModal();
+      switchTab("standings");
     }
 
     loadClubLogos();
