@@ -1,6 +1,7 @@
 import express from 'express';
 import http from 'http';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
@@ -11,12 +12,24 @@ const __dirname = path.dirname(__filename);
 
 const MASTER_PIN = '123456';
 const PORT = Number(process.env.PORT) || 3000;
+const IS_VERCEL = Boolean(process.env.VERCEL);
 
-const DATA_DIR = path.join(__dirname, '.data');
+function resolveDataDir() {
+  if (IS_VERCEL) {
+    return path.join(os.tmpdir(), 'efootball-hub-data');
+  }
+  return path.join(__dirname, '.data');
+}
+
+const DATA_DIR = resolveDataDir();
 const SPONSOR_UPLOADS_DIR = path.join(DATA_DIR, 'sponsors');
 const STORE_PATH = path.join(DATA_DIR, 'hub-store.json');
 
-fs.mkdirSync(SPONSOR_UPLOADS_DIR, { recursive: true });
+try {
+  fs.mkdirSync(SPONSOR_UPLOADS_DIR, { recursive: true });
+} catch (err) {
+  console.warn('[Hub Store] Could not create data dir:', err.message);
+}
 
 function loadStore() {
   try {
@@ -46,9 +59,10 @@ let store = loadStore();
 
 function saveStore() {
   try {
+    fs.mkdirSync(SPONSOR_UPLOADS_DIR, { recursive: true });
     fs.writeFileSync(STORE_PATH, JSON.stringify(store, null, 2), 'utf-8');
   } catch (err) {
-    console.error('[Hub Store] Failed writing store:', err.message);
+    console.warn('[Hub Store] Failed writing store:', err.message);
   }
 }
 
@@ -136,7 +150,6 @@ function isValidAdminPin(pin, eventId) {
   return false;
 }
 
-// Helper: compute standings strictly sorted by Points -> Goal Difference (Aggregat Gol)
 function computeClientEventStandings(evt) {
   const map = new Map();
   (evt.players || []).forEach(p => {
@@ -186,7 +199,6 @@ function computeClientEventStandings(evt) {
     }
   });
 
-  // Sort strictly by Pts, then Goal Difference (GD / Agregat Gol)
   return Array.from(map.values()).sort((a, b) => b.pts - a.pts || b.gd - a.gd);
 }
 
@@ -245,16 +257,22 @@ function removeFinishedEvent(eventId) {
   saveStore();
 }
 
-const app = express();
+export const app = express();
 app.use(express.json({ limit: '8mb' }));
 
-// Static assets
-app.use('/vendor/three', express.static(path.join(__dirname, 'node_modules/three')));
-app.use('/uploads/sponsors', express.static(SPONSOR_UPLOADS_DIR));
-app.use('/public', express.static(path.join(__dirname, 'public')));
-app.use(express.static(__dirname));
+if (!IS_VERCEL) {
+  app.use('/vendor/three', express.static(path.join(__dirname, 'node_modules/three')));
+  app.use('/uploads/sponsors', express.static(SPONSOR_UPLOADS_DIR));
+  app.use('/public', express.static(path.join(__dirname, 'public')));
+  app.use(express.static(__dirname));
+} else {
+  app.use('/uploads/sponsors', express.static(SPONSOR_UPLOADS_DIR));
+}
 
-// API: Club logos catalog (Europe + Asia + Indonesia)
+app.get('/api/health', (req, res) => {
+  res.json({ ok: true, runtime: IS_VERCEL ? 'vercel' : 'node', wsSupported: !IS_VERCEL });
+});
+
 app.get('/api/logos', (req, res) => {
   try {
     const logosDir = path.join(__dirname, 'logos');
@@ -277,7 +295,6 @@ app.get('/api/logos', (req, res) => {
   }
 });
 
-// API: Sponsor Highlights
 app.get('/api/sponsors', (req, res) => {
   const eventId = String(req.query.eventId || '').trim();
   const active = store.sponsors.filter(s => !s.eventId || s.eventId === 'GLOBAL' || s.eventId === eventId);
@@ -306,7 +323,10 @@ app.post('/api/sponsors', (req, res) => {
 
   const id = 'SPN-' + crypto.randomBytes(4).toString('hex').toUpperCase();
   const filename = `${id}.${ext}`;
-  fs.writeFileSync(path.join(SPONSOR_UPLOADS_DIR, filename), buffer);
+  try {
+    fs.mkdirSync(SPONSOR_UPLOADS_DIR, { recursive: true });
+    fs.writeFileSync(path.join(SPONSOR_UPLOADS_DIR, filename), buffer);
+  } catch {}
 
   const entry = {
     id,
@@ -315,7 +335,7 @@ app.post('/api/sponsors', (req, res) => {
     tagline: String(tagline || '').trim().slice(0, 140),
     targetUrl: String(targetUrl || '').trim().slice(0, 240),
     confirmNote: String(confirmNote || 'Confirmed via Saweria / Admin 089610949350').trim().slice(0, 120),
-    imagePath: `/uploads/sponsors/${filename}`,
+    imagePath: IS_VERCEL ? imageDataUrl : `/uploads/sponsors/${filename}`,
     createdAt: new Date().toISOString()
   };
 
@@ -342,7 +362,6 @@ app.delete('/api/sponsors/:id', (req, res) => {
   res.json({ success: true, sponsors: store.sponsors });
 });
 
-// API: Live overrides (TikTok / IG / Direct Phone Stream)
 app.get('/api/live-config', (req, res) => {
   const eventId = String(req.query.eventId || '').trim();
   res.json({
@@ -375,7 +394,6 @@ app.post('/api/live-config', (req, res) => {
   res.json({ success: true, override: store.liveOverrides[eventId] });
 });
 
-// API: Client Vouchers & Isolated Client Events (Donate / Confirm WA 089610949350 first)
 app.get('/api/vouchers', (req, res) => {
   const pin = String(req.headers['x-admin-pin'] || '').trim();
   if (pin !== MASTER_PIN) {
@@ -530,7 +548,6 @@ app.post('/api/client-events/:eventId/action', (req, res) => {
     return res.status(403).json({ success: false, error: 'Kode VIP salah.' });
   }
 
-  // Admin actions below require PIN
   if (!isValidAdminPin(body.pin, eventId)) {
     return res.status(403).json({ success: false, error: 'PIN Admin / Panitia salah.' });
   }
@@ -544,7 +561,7 @@ app.post('/api/client-events/:eventId/action', (req, res) => {
   if (action === 'update_event_settings') {
     if (body.maxPlayer) evt.maxPlayer = Number(body.maxPlayer);
     if (body.groupCount !== undefined) evt.groupCount = Number(body.groupCount);
-    evt.advancePerGroup = 2; // Strictly 2 teams per group
+    evt.advancePerGroup = 2;
     if (body.legs) evt.legs = Number(body.legs);
     if (body.ptsWin !== undefined) evt.ptsWin = Number(body.ptsWin);
     if (body.ptsDraw !== undefined) evt.ptsDraw = Number(body.ptsDraw);
@@ -664,7 +681,6 @@ app.post('/api/client-events/:eventId/action', (req, res) => {
       const groups = [];
       for (let g = 0; g < evt.groupCount; g++) groups.push(String.fromCharCode(65 + g));
       groups.forEach(g => {
-        // Strictly top 2 per group sorted by Pts then Goal Difference (Aggregat Gol)
         const top2 = standings
           .filter(s => s.grup === g)
           .sort((a, b) => b.pts - a.pts || b.gd - a.gd)
@@ -769,7 +785,6 @@ app.post('/api/client-events/:eventId/action', (req, res) => {
   res.status(400).json({ success: false, error: 'Aksi tidak dikenal.' });
 });
 
-// API: Mark finished event as deleted (used for GAS events when Final match finishes)
 app.post('/api/events/mark-finished', (req, res) => {
   const { eventId } = req.body || {};
   if (!eventId) return res.status(400).json({ success: false, error: 'eventId wajib diisi.' });
@@ -781,148 +796,148 @@ app.get('/api/deleted-events', (req, res) => {
   res.json({ success: true, deletedEventIds: store.deletedEventIds });
 });
 
-// Fallback to index.html
-app.use((req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
-});
-
-const server = http.createServer(app);
-
-// WebSocket server for direct phone Live Screen/Camera WebRTC signaling
-const wss = new WebSocketServer({ server, path: '/ws/live' });
-const liveRooms = new Map(); // eventId -> { broadcaster: ws | null, viewers: Map<clientId, ws> }
-
-function getRoom(eventId) {
-  if (!liveRooms.has(eventId)) {
-    liveRooms.set(eventId, { broadcaster: null, viewers: new Map() });
-  }
-  return liveRooms.get(eventId);
-}
-
-function broadcastRoomPresence(eventId) {
-  const room = liveRooms.get(eventId);
-  if (!room) return;
-  const payload = JSON.stringify({
-    type: 'room-status',
-    eventId,
-    broadcasterOnline: Boolean(room.broadcaster && room.broadcaster.readyState === 1),
-    viewerCount: room.viewers.size
+if (!IS_VERCEL) {
+  app.use((req, res) => {
+    res.sendFile(path.join(__dirname, 'index.html'));
   });
-  if (room.broadcaster && room.broadcaster.readyState === 1) {
-    room.broadcaster.send(payload);
-  }
-  room.viewers.forEach(vWs => {
-    if (vWs.readyState === 1) vWs.send(payload);
-  });
-}
 
-wss.on('connection', (ws) => {
-  const clientId = crypto.randomBytes(6).toString('hex');
-  ws.clientId = clientId;
-  ws.eventId = null;
-  ws.role = null;
+  const server = http.createServer(app);
+  const wss = new WebSocketServer({ server, path: '/ws/live' });
+  const liveRooms = new Map();
 
-  ws.on('message', (raw) => {
-    let msg;
-    try {
-      msg = JSON.parse(raw.toString());
-    } catch {
-      return;
+  function getRoom(eventId) {
+    if (!liveRooms.has(eventId)) {
+      liveRooms.set(eventId, { broadcaster: null, viewers: new Map() });
     }
+    return liveRooms.get(eventId);
+  }
 
-    const eventId = String(msg.eventId || ws.eventId || 'EVT-MAIN-2026');
-    const room = getRoom(eventId);
+  function broadcastRoomPresence(eventId) {
+    const room = liveRooms.get(eventId);
+    if (!room) return;
+    const payload = JSON.stringify({
+      type: 'room-status',
+      eventId,
+      broadcasterOnline: Boolean(room.broadcaster && room.broadcaster.readyState === 1),
+      viewerCount: room.viewers.size
+    });
+    if (room.broadcaster && room.broadcaster.readyState === 1) {
+      room.broadcaster.send(payload);
+    }
+    room.viewers.forEach(vWs => {
+      if (vWs.readyState === 1) vWs.send(payload);
+    });
+  }
 
-    if (msg.type === 'join-broadcaster') {
-      ws.eventId = eventId;
-      ws.role = 'broadcaster';
-      if (room.broadcaster && room.broadcaster !== ws && room.broadcaster.readyState === 1) {
-        room.broadcaster.send(JSON.stringify({ type: 'broadcaster-replaced' }));
+  wss.on('connection', (ws) => {
+    const clientId = crypto.randomBytes(6).toString('hex');
+    ws.clientId = clientId;
+    ws.eventId = null;
+    ws.role = null;
+
+    ws.on('message', (raw) => {
+      let msg;
+      try {
+        msg = JSON.parse(raw.toString());
+      } catch {
+        return;
       }
-      room.broadcaster = ws;
-      // Tell existing viewers that broadcaster is live
-      room.viewers.forEach((vWs, vId) => {
-        if (vWs.readyState === 1) {
-          vWs.send(JSON.stringify({ type: 'broadcaster-ready', eventId }));
-          ws.send(JSON.stringify({ type: 'viewer-joined', viewerId: vId, eventId }));
+
+      const eventId = String(msg.eventId || ws.eventId || 'EVT-MAIN-2026');
+      const room = getRoom(eventId);
+
+      if (msg.type === 'join-broadcaster') {
+        ws.eventId = eventId;
+        ws.role = 'broadcaster';
+        if (room.broadcaster && room.broadcaster !== ws && room.broadcaster.readyState === 1) {
+          room.broadcaster.send(JSON.stringify({ type: 'broadcaster-replaced' }));
         }
-      });
-      broadcastRoomPresence(eventId);
-      return;
-    }
-
-    if (msg.type === 'join-viewer') {
-      ws.eventId = eventId;
-      ws.role = 'viewer';
-      room.viewers.set(clientId, ws);
-      ws.send(JSON.stringify({
-        type: 'joined-as-viewer',
-        viewerId: clientId,
-        broadcasterOnline: Boolean(room.broadcaster && room.broadcaster.readyState === 1),
-        viewerCount: room.viewers.size
-      }));
-      if (room.broadcaster && room.broadcaster.readyState === 1) {
-        room.broadcaster.send(JSON.stringify({ type: 'viewer-joined', viewerId: clientId, eventId }));
+        room.broadcaster = ws;
+        room.viewers.forEach((vWs, vId) => {
+          if (vWs.readyState === 1) {
+            vWs.send(JSON.stringify({ type: 'broadcaster-ready', eventId }));
+            ws.send(JSON.stringify({ type: 'viewer-joined', viewerId: vId, eventId }));
+          }
+        });
+        broadcastRoomPresence(eventId);
+        return;
       }
-      broadcastRoomPresence(eventId);
-      return;
-    }
 
-    if (msg.type === 'webrtc-offer' && msg.targetId) {
-      const target = room.viewers.get(msg.targetId);
-      if (target && target.readyState === 1) {
-        target.send(JSON.stringify({ type: 'webrtc-offer', sdp: msg.sdp, fromId: clientId, eventId }));
+      if (msg.type === 'join-viewer') {
+        ws.eventId = eventId;
+        ws.role = 'viewer';
+        room.viewers.set(clientId, ws);
+        ws.send(JSON.stringify({
+          type: 'joined-as-viewer',
+          viewerId: clientId,
+          broadcasterOnline: Boolean(room.broadcaster && room.broadcaster.readyState === 1),
+          viewerCount: room.viewers.size
+        }));
+        if (room.broadcaster && room.broadcaster.readyState === 1) {
+          room.broadcaster.send(JSON.stringify({ type: 'viewer-joined', viewerId: clientId, eventId }));
+        }
+        broadcastRoomPresence(eventId);
+        return;
       }
-      return;
-    }
 
-    if (msg.type === 'webrtc-answer') {
-      if (room.broadcaster && room.broadcaster.readyState === 1) {
-        room.broadcaster.send(JSON.stringify({ type: 'webrtc-answer', sdp: msg.sdp, viewerId: clientId, eventId }));
-      }
-      return;
-    }
-
-    if (msg.type === 'webrtc-ice') {
-      if (ws.role === 'broadcaster' && msg.targetId) {
+      if (msg.type === 'webrtc-offer' && msg.targetId) {
         const target = room.viewers.get(msg.targetId);
         if (target && target.readyState === 1) {
-          target.send(JSON.stringify({ type: 'webrtc-ice', candidate: msg.candidate, fromId: clientId }));
+          target.send(JSON.stringify({ type: 'webrtc-offer', sdp: msg.sdp, fromId: clientId, eventId }));
         }
-      } else if (ws.role === 'viewer' && room.broadcaster && room.broadcaster.readyState === 1) {
-        room.broadcaster.send(JSON.stringify({ type: 'webrtc-ice', candidate: msg.candidate, viewerId: clientId }));
+        return;
       }
-      return;
-    }
 
-    if (msg.type === 'stop-broadcast' && ws.role === 'broadcaster') {
-      room.broadcaster = null;
-      room.viewers.forEach(vWs => {
-        if (vWs.readyState === 1) vWs.send(JSON.stringify({ type: 'broadcaster-stopped', eventId }));
-      });
-      broadcastRoomPresence(eventId);
-    }
+      if (msg.type === 'webrtc-answer') {
+        if (room.broadcaster && room.broadcaster.readyState === 1) {
+          room.broadcaster.send(JSON.stringify({ type: 'webrtc-answer', sdp: msg.sdp, viewerId: clientId, eventId }));
+        }
+        return;
+      }
+
+      if (msg.type === 'webrtc-ice') {
+        if (ws.role === 'broadcaster' && msg.targetId) {
+          const target = room.viewers.get(msg.targetId);
+          if (target && target.readyState === 1) {
+            target.send(JSON.stringify({ type: 'webrtc-ice', candidate: msg.candidate, fromId: clientId }));
+          }
+        } else if (ws.role === 'viewer' && room.broadcaster && room.broadcaster.readyState === 1) {
+          room.broadcaster.send(JSON.stringify({ type: 'webrtc-ice', candidate: msg.candidate, viewerId: clientId }));
+        }
+        return;
+      }
+
+      if (msg.type === 'stop-broadcast' && ws.role === 'broadcaster') {
+        room.broadcaster = null;
+        room.viewers.forEach(vWs => {
+          if (vWs.readyState === 1) vWs.send(JSON.stringify({ type: 'broadcaster-stopped', eventId }));
+        });
+        broadcastRoomPresence(eventId);
+      }
+    });
+
+    ws.on('close', () => {
+      if (!ws.eventId) return;
+      const room = liveRooms.get(ws.eventId);
+      if (!room) return;
+      if (ws.role === 'broadcaster' && room.broadcaster === ws) {
+        room.broadcaster = null;
+        room.viewers.forEach(vWs => {
+          if (vWs.readyState === 1) vWs.send(JSON.stringify({ type: 'broadcaster-stopped', eventId: ws.eventId }));
+        });
+      } else if (ws.role === 'viewer') {
+        room.viewers.delete(clientId);
+        if (room.broadcaster && room.broadcaster.readyState === 1) {
+          room.broadcaster.send(JSON.stringify({ type: 'viewer-left', viewerId: clientId }));
+        }
+      }
+      broadcastRoomPresence(ws.eventId);
+    });
   });
 
-  ws.on('close', () => {
-    if (!ws.eventId) return;
-    const room = liveRooms.get(ws.eventId);
-    if (!room) return;
-    if (ws.role === 'broadcaster' && room.broadcaster === ws) {
-      room.broadcaster = null;
-      room.viewers.forEach(vWs => {
-        if (vWs.readyState === 1) vWs.send(JSON.stringify({ type: 'broadcaster-stopped', eventId: ws.eventId }));
-      });
-    } else if (ws.role === 'viewer') {
-      room.viewers.delete(clientId);
-      if (room.broadcaster && room.broadcaster.readyState === 1) {
-        room.broadcaster.send(JSON.stringify({ type: 'viewer-left', viewerId: clientId }));
-      }
-    }
-    broadcastRoomPresence(ws.eventId);
+  server.listen(PORT, '0.0.0.0', () => {
+    console.log(`eFootball Championship Hub server running at http://0.0.0.0:${PORT}`);
   });
-});
+}
 
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`eFootball Championship Hub server running at http://0.0.0.0:${PORT}`);
-});
+export default app;

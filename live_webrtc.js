@@ -14,6 +14,22 @@ export function createLiveShareController({ onStatusChange, onViewerStream }) {
   let viewerPc = null; // viewer RTCPeerConnection
   let reconnectTimer = null;
 
+  let wsSupportedCache = null;
+
+  async function checkWsSupport() {
+    if (wsSupportedCache !== null) return wsSupportedCache;
+    try {
+      const res = await fetch('/api/health', { cache: 'no-store' });
+      if (res.ok) {
+        const json = await res.json();
+        wsSupportedCache = json.wsSupported !== false;
+        return wsSupportedCache;
+      }
+    } catch {}
+    wsSupportedCache = true;
+    return wsSupportedCache;
+  }
+
   function getWsUrl() {
     const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     return `${proto}//${window.location.host}/ws/live`;
@@ -51,21 +67,42 @@ export function createLiveShareController({ onStatusChange, onViewerStream }) {
     role = null;
   }
 
-  function connectSocket(eventId, targetRole) {
+  async function connectSocket(eventId, targetRole) {
     clearTimeout(reconnectTimer);
     if (ws) {
       try { ws.close(); } catch {}
     }
     currentEventId = eventId;
     role = targetRole;
+
+    const supported = await checkWsSupport();
+    if (!supported) {
+      role = null;
+      onStatusChange?.({
+        broadcasting: false,
+        online: false,
+        viewerCount: 0,
+        message: 'Server Vercel memakai mode serverless (WebSocket share layar HP tidak aktif). Gunakan Link Live TikTok / Instagram di bawah, atau jalankan server Node.'
+      });
+      return;
+    }
+
+    let didOpen = false;
     ws = new WebSocket(getWsUrl());
 
     ws.onopen = () => {
+      didOpen = true;
       if (role === 'broadcaster') {
         ws.send(JSON.stringify({ type: 'join-broadcaster', eventId: currentEventId }));
         onStatusChange?.({ broadcasting: true, online: true, viewerCount: 0, message: 'Siaran langsung aktif! Penonton dapat langsung menonton.' });
       } else if (role === 'viewer') {
         ws.send(JSON.stringify({ type: 'join-viewer', eventId: currentEventId }));
+      }
+    };
+
+    ws.onerror = () => {
+      if (!didOpen) {
+        wsSupportedCache = false;
       }
     };
 
@@ -190,6 +227,17 @@ export function createLiveShareController({ onStatusChange, onViewerStream }) {
     };
 
     ws.onclose = () => {
+      if (!didOpen) {
+        wsSupportedCache = false;
+        role = null;
+        onStatusChange?.({
+          broadcasting: false,
+          online: false,
+          viewerCount: 0,
+          message: 'Koneksi WebSocket Live tidak tersedia di mode serverless. Gunakan Link Live TikTok / Instagram.'
+        });
+        return;
+      }
       if (role === 'viewer' && currentEventId) {
         reconnectTimer = setTimeout(() => {
           if (role === 'viewer') connectSocket(currentEventId, 'viewer');
@@ -200,6 +248,10 @@ export function createLiveShareController({ onStatusChange, onViewerStream }) {
 
   async function startBroadcast(eventId, mode = 'screen', previewVideoEl = null) {
     disconnect();
+    const supported = await checkWsSupport();
+    if (!supported) {
+      throw new Error('Share layar WebRTC butuh server Node aktif. Di Vercel gunakan Link Live TikTok / Instagram.');
+    }
     if (!navigator.mediaDevices) {
       throw new Error('Browser ini tidak mendukung akses media live.');
     }

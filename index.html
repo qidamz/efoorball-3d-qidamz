@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>eFootball Championship Hub 3D</title>
   <meta name="description" content="Portal turnamen eFootball 3D: drawing grup ala Champions League, klasemen agregat gol, bagan gugur, live stream TikTok/IG & share layar HP langsung." />
+  <link rel="icon" type="image/png" href="./card_cup.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script type="importmap">
     {
@@ -1517,6 +1518,19 @@
       }
     }
 
+    function readLocalBackup(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function writeLocalBackup(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+
     // ==================== DATA SYNC (LOCAL CLIENT EVENTS + GAS) ====================
     async function syncServerAuxState() {
       try {
@@ -1532,15 +1546,27 @@
         }
         if (spRes.ok) {
           const spJson = await spRes.json();
-          sponsorsCache = spJson.sponsors || [];
+          const serverSponsors = spJson.sponsors || [];
+          if (serverSponsors.length) {
+            sponsorsCache = serverSponsors;
+            writeLocalBackup("ef_sponsors_backup", sponsorsCache);
+          } else {
+            sponsorsCache = readLocalBackup("ef_sponsors_backup", []);
+          }
           renderSponsorsSection();
         }
         if (lvRes.ok) {
           const lvJson = await lvRes.json();
-          liveOverridesCache = lvJson.all || {};
+          const serverLive = lvJson.all || {};
+          const localLive = readLocalBackup("ef_live_overrides_backup", {});
+          liveOverridesCache = { ...localLive, ...serverLive };
+          writeLocalBackup("ef_live_overrides_backup", liveOverridesCache);
         }
       } catch (err) {
-        console.warn("Aux sync skipped:", err.message);
+        sponsorsCache = readLocalBackup("ef_sponsors_backup", sponsorsCache);
+        liveOverridesCache = readLocalBackup("ef_live_overrides_backup", liveOverridesCache);
+        renderSponsorsSection();
+        console.warn("Aux sync fallback:", err.message);
       }
     }
 
@@ -2066,6 +2092,7 @@
         if (!json.success) throw new Error(json.error || "Upload sponsor gagal");
 
         sponsorsCache = json.sponsors || [];
+        writeLocalBackup("ef_sponsors_backup", sponsorsCache);
         renderSponsorsSection();
         document.getElementById("sponsorNameInp").value = "";
         document.getElementById("sponsorTaglineInp").value = "";
@@ -2090,6 +2117,7 @@
         const json = await res.json();
         if (!json.success) throw new Error(json.error || "Gagal menghapus sponsor");
         sponsorsCache = json.sponsors || [];
+        writeLocalBackup("ef_sponsors_backup", sponsorsCache);
         renderSponsorsSection();
         showToast("Iklan sponsor dihapus.");
       } catch (err) {
@@ -3042,13 +3070,16 @@
       if (liveUrl) payload.liveYoutubeId = liveUrl;
 
       // Save TikTok/IG/Live settings to Express override as well so GAS doesn't strip non-YT URLs
+      const evtKey = tournamentState.config.eventId;
+      liveOverridesCache[evtKey] = { livePlatform, liveUrl, liveLocked, vipAccessCode: vipCode };
+      writeLocalBackup("ef_live_overrides_backup", liveOverridesCache);
       try {
         await fetch('/api/live-config', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             pin,
-            eventId: tournamentState.config.eventId,
+            eventId: evtKey,
             livePlatform,
             liveUrl,
             liveLocked,
@@ -3220,20 +3251,69 @@
       }
     }
 
+    const STATIC_CLUB_LOGOS_FALLBACK = [
+      { name: "acmilan.png", path: "logos/acmilan.png", label: "AC Milan (Serie A)", region: "europe" },
+      { name: "ajax.svg", path: "logos/ajax.svg", label: "AFC Ajax (Eredivisie)", region: "europe" },
+      { name: "al_ahli.svg", path: "logos/al_ahli.svg", label: "Al-Ahli Saudi (Saudi / AFC)", region: "asia" },
+      { name: "al_hilal.svg", path: "logos/al_hilal.svg", label: "Al-Hilal SFC (Saudi / AFC)", region: "asia" },
+      { name: "al_ittihad.svg", path: "logos/al_ittihad.svg", label: "Al-Ittihad (Saudi / AFC)", region: "asia" },
+      { name: "al_nassr.svg", path: "logos/al_nassr.svg", label: "Al-Nassr FC (Saudi / AFC)", region: "asia" },
+      { name: "arema_fc.svg", path: "logos/arema_fc.svg", label: "Arema FC (Liga 1)", region: "asia" },
+      { name: "arsenal.png", path: "logos/arsenal.png", label: "Arsenal (Premier League)", region: "europe" },
+      { name: "aston_villa.svg", path: "logos/aston_villa.svg", label: "Aston Villa (Premier League)", region: "europe" },
+      { name: "atletico_madrid.png", path: "logos/atletico_madrid.png", label: "Atletico Madrid (La Liga)", region: "europe" },
+      { name: "bali_united.svg", path: "logos/bali_united.svg", label: "Bali United (Liga 1)", region: "asia" },
+      { name: "barcelona.png", path: "logos/barcelona.png", label: "FC Barcelona (La Liga)", region: "europe" },
+      { name: "bayer_leverkusen.svg", path: "logos/bayer_leverkusen.svg", label: "Bayer Leverkusen (Bundesliga)", region: "europe" },
+      { name: "bayer_munchen.png", path: "logos/bayer_munchen.png", label: "Bayern Munich (Bundesliga)", region: "europe" },
+      { name: "benfica.svg", path: "logos/benfica.svg", label: "SL Benfica (Liga Portugal)", region: "europe" },
+      { name: "borussia_dortmund.svg", path: "logos/borussia_dortmund.svg", label: "Borussia Dortmund (Bundesliga)", region: "europe" },
+      { name: "buriram_united.svg", path: "logos/buriram_united.svg", label: "Buriram United (Thai / AFC)", region: "asia" },
+      { name: "chelsea.svg", path: "logos/chelsea.svg", label: "Chelsea FC (Premier League)", region: "europe" },
+      { name: "city.png", path: "logos/city.png", label: "Manchester City (Premier League)", region: "europe" },
+      { name: "como.png", path: "logos/como.png", label: "Como 1907 (Serie A)", region: "europe" },
+      { name: "emyu.png", path: "logos/emyu.png", label: "Manchester United (Premier League)", region: "europe" },
+      { name: "inter.png", path: "logos/inter.png", label: "Inter Milan (Serie A)", region: "europe" },
+      { name: "jeonbuk_hyundai.svg", path: "logos/jeonbuk_hyundai.svg", label: "Jeonbuk Hyundai (K League)", region: "asia" },
+      { name: "johor_dt.svg", path: "logos/johor_dt.svg", label: "Johor Darul Ta'zim (Malaysia / AFC)", region: "asia" },
+      { name: "juventus.svg", path: "logos/juventus.svg", label: "Juventus (Serie A)", region: "europe" },
+      { name: "liverpool.png", path: "logos/liverpool.png", label: "Liverpool FC (Premier League)", region: "europe" },
+      { name: "marseille.svg", path: "logos/marseille.svg", label: "Olympique Marseille (Ligue 1)", region: "europe" },
+      { name: "monaco.svg", path: "logos/monaco.svg", label: "AS Monaco (Ligue 1)", region: "europe" },
+      { name: "napoli.png", path: "logos/napoli.png", label: "SSC Napoli (Serie A)", region: "europe" },
+      { name: "newcastle.svg", path: "logos/newcastle.svg", label: "Newcastle United (Premier League)", region: "europe" },
+      { name: "persebaya.svg", path: "logos/persebaya.svg", label: "Persebaya Surabaya (Liga 1)", region: "asia" },
+      { name: "persib.jpg", path: "logos/persib.jpg", label: "Persib Bandung (Liga 1)", region: "asia" },
+      { name: "Persija.png", path: "logos/Persija.png", label: "Persija Jakarta (Liga 1)", region: "asia" },
+      { name: "porto.svg", path: "logos/porto.svg", label: "FC Porto (Liga Portugal)", region: "europe" },
+      { name: "psg.png", path: "logos/psg.png", label: "Paris Saint-Germain (Ligue 1)", region: "europe" },
+      { name: "psm_makassar.svg", path: "logos/psm_makassar.svg", label: "PSM Makassar (Liga 1)", region: "asia" },
+      { name: "psv.svg", path: "logos/psv.svg", label: "PSV Eindhoven (Eredivisie)", region: "europe" },
+      { name: "rb_leipzig.svg", path: "logos/rb_leipzig.svg", label: "RB Leipzig (Bundesliga)", region: "europe" },
+      { name: "real_madrid.png", path: "logos/real_madrid.png", label: "Real Madrid (La Liga)", region: "europe" },
+      { name: "roma.png", path: "logos/roma.png", label: "AS Roma (Serie A)", region: "europe" },
+      { name: "sevilla.svg", path: "logos/sevilla.svg", label: "Sevilla FC (La Liga)", region: "europe" },
+      { name: "sporting_cp.svg", path: "logos/sporting_cp.svg", label: "Sporting CP (Liga Portugal)", region: "europe" },
+      { name: "tottenham.svg", path: "logos/tottenham.svg", label: "Tottenham Hotspur (Premier League)", region: "europe" },
+      { name: "ulsan_hd.svg", path: "logos/ulsan_hd.svg", label: "Ulsan HD FC (K League)", region: "asia" },
+      { name: "urawa_reds.svg", path: "logos/urawa_reds.svg", label: "Urawa Red Diamonds (J1 League)", region: "asia" },
+      { name: "vissel_kobe.svg", path: "logos/vissel_kobe.svg", label: "Vissel Kobe (J1 League)", region: "asia" },
+      { name: "yokohama_fm.svg", path: "logos/yokohama_fm.svg", label: "Yokohama F. Marinos (J1 League)", region: "asia" }
+    ];
+
     async function loadClubLogos() {
-      const statusEl = document.getElementById("logoCatalogStatus");
       try {
         const res = await fetch('/api/logos', { cache: 'no-store' });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const json = await res.json();
-        if (json.success && Array.isArray(json.logos)) {
+        if (json.success && Array.isArray(json.logos) && json.logos.length) {
           clubLogosCatalog = json.logos;
           renderClubLogoDropdown();
           return;
         }
-      } catch (err) {
-        if (statusEl) statusEl.textContent = "Logo lokal fallback";
-      }
+      } catch {}
+      clubLogosCatalog = STATIC_CLUB_LOGOS_FALLBACK;
+      renderClubLogoDropdown();
     }
 
     // ==================== CONTACT PLAYERS ====================
